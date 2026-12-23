@@ -3002,26 +3002,41 @@ function initSupabaseIfConfigured() {
   }
 }
 
+let sbLastError = null;
 async function syncFromSupabase() {
   if (!sbClient) return;
+  sbLastError = null;
   try {
     const { data: users, error } = await sbClient.from('app_users').select('*').order('created_at', { ascending: true });
-    if (!error && Array.isArray(users) && users.length > 0) {
-      authState.users = users.map(u => ({
-        id: u.id,
-        name: u.name,
-        email: u.email,
-        passHash: u.pass_hash,
-        role: u.role,
-        status: u.status,
-        createdAt: u.created_at
-      }));
-      const master = authState.users.find(u => u.role === 'admin');
-      authState.masterAdminId = master ? master.id : null;
-      saveAuth();
+    if (error) {
+      sbLastError = error.message;
+      console.error('Supabase users sync error:', error);
+      return;
     }
-    const { data: progs } = await sbClient.from('user_progress').select('*');
-    if (Array.isArray(progs)) {
+    if (Array.isArray(users)) {
+      if (users.length > 0) {
+        authState.users = users.map(u => ({
+          id: u.id,
+          name: u.name,
+          email: u.email,
+          passHash: u.pass_hash,
+          role: u.role,
+          status: u.status,
+          createdAt: u.created_at
+        }));
+        const master = authState.users.find(u => u.role === 'admin');
+        authState.masterAdminId = master ? master.id : null;
+        saveAuth();
+      } else {
+        // Remote DB is genuinely empty (no admin yet)
+        authState.users = [];
+        authState.masterAdminId = null;
+        authState.currentUserId = null;
+        saveAuth();
+      }
+    }
+    const { data: progs, error: pErr } = await sbClient.from('user_progress').select('*');
+    if (!pErr && Array.isArray(progs)) {
       progs.forEach(p => {
         try {
           localStorage.setItem(USER_PROG_PREFIX + p.user_id, JSON.stringify({
@@ -3036,14 +3051,15 @@ async function syncFromSupabase() {
       });
     }
   } catch (e) {
+    sbLastError = e.message;
     console.warn('Supabase sync skipped:', e.message);
   }
 }
 
 async function pushUserToSupabase(user) {
-  if (!sbClient || !user) return;
+  if (!sbClient || !user) return true;
   try {
-    await sbClient.from('app_users').upsert({
+    const { error } = await sbClient.from('app_users').upsert({
       id: user.id,
       name: user.name,
       email: user.email,
@@ -3052,7 +3068,16 @@ async function pushUserToSupabase(user) {
       status: user.status,
       created_at: user.createdAt
     });
-  } catch (_) {}
+    if (error) {
+      sbLastError = error.message;
+      console.error('Supabase user save error:', error);
+      return false;
+    }
+    return true;
+  } catch (e) {
+    sbLastError = e.message;
+    return false;
+  }
 }
 
 async function deleteUserFromSupabase(userId) {
@@ -3167,8 +3192,12 @@ function syncAuthUI() {
   updateAdminNavBadges();
   overlay.classList.remove('hidden');
   clearAuthAlert();
+  if (typeof sbLastError === 'string' && sbLastError) {
+    showAuthAlert('Database sync error: ' + sbLastError + ' — check config.js keys and supabase_schema.sql.', 'error');
+  }
 
-  if (!authState.masterAdminId) {
+  const hasMasterAdmin = !!(authState.masterAdminId || authState.users.some(u => u.role === 'admin'));
+  if (!hasMasterAdmin) {
     // ONLY asked once when no Master Admin exists yet
     subtitle.textContent = 'First-Time Setup: Create Master Admin';
     setupForm.classList.remove('hidden');
@@ -3457,7 +3486,17 @@ function initAuth() {
   syncAuthUI();
 }
 
-window.addEventListener('DOMContentLoaded', async () => { initSupabaseIfConfigured(); init(); initAuth(); await syncFromSupabase(); syncAuthUI(); });
+window.addEventListener('DOMContentLoaded', async () => {
+  initSupabaseIfConfigured();
+  init();
+  loadAuth();
+  if (sbClient) {
+    const sub = document.getElementById('authSubtitle');
+    if (sub) sub.textContent = 'Connecting to database…';
+    await syncFromSupabase();
+  }
+  initAuth();
+});
 </script>
 </body>
 </html>
