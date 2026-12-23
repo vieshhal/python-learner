@@ -1,0 +1,3463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PyMastery — Complete Python &amp; OOPs Learning Platform (Beginner to Pro)</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
+            mono: ['JetBrains Mono', 'Fira Code', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace']
+          },
+          colors: {
+            pyblue: { 50: '#eef6fc', 100: '#d7eaf8', 500: '#3776ab', 600: '#2d618f', 700: '#224a6e' },
+            pygold: { 100: '#fff6d6', 400: '#ffd43b', 500: '#f0b800' }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root { color-scheme: light; }
+    .dark { color-scheme: dark; }
+    html, body { font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+    .code-scroll::-webkit-scrollbar { height: 7px; width: 7px; }
+    .code-scroll::-webkit-scrollbar-thumb { background: rgba(148,163,184,0.45); border-radius: 9999px; }
+    .sidebar-scroll::-webkit-scrollbar { width: 6px; }
+    .sidebar-scroll::-webkit-scrollbar-thumb { background: rgba(148,163,184,0.35); border-radius: 9999px; }
+    /* Syntax Highlighting for Python */
+    .tok-kw { color: #c084fc; font-weight: 600; }
+    .tok-fn { color: #60a5fa; }
+    .tok-cls { color: #38bdf8; font-weight: 600; }
+    .tok-str { color: #4ade80; }
+    .tok-num { color: #fbbf24; }
+    .tok-cmt { color: #64748b; font-style: italic; }
+    .tok-dec { color: #f472b6; }
+    .tok-bi { color: #2dd4bf; }
+    .lesson-fade { animation: fadeSlide .2s ease-out; }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .nav-active {
+      background: rgba(55, 118, 171, 0.12);
+      color: #2d618f;
+      font-weight: 600;
+    }
+    .dark .nav-active {
+      background: rgba(56, 189, 248, 0.16);
+      color: #7dd3fc;
+    }
+  </style>
+  <script src="config.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.47.10/dist/umd/supabase.min.js"></script>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col">
+
+  <!-- Toast Container -->
+  <div id="toast" class="fixed bottom-5 right-5 z-[60] hidden px-4 py-2.5 rounded-xl bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 text-sm font-medium shadow-xl border border-slate-700/40 transition-all"></div>
+
+  <!-- ==================== AUTH GATE OVERLAY ==================== -->
+  <div id="authOverlay" class="fixed inset-0 z-50 bg-gradient-to-br from-slate-100 via-sky-50 to-indigo-100 dark:from-slate-950 dark:via-slate-900 dark:to-indigo-950 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="w-full max-w-md my-auto rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
+      <!-- Brand Header -->
+      <div class="px-7 pt-7 pb-5 text-center space-y-2 border-b border-slate-100 dark:border-slate-800">
+        <div class="w-12 h-12 mx-auto rounded-2xl bg-gradient-to-br from-pyblue-500 to-sky-400 flex items-center justify-center shadow-md text-white font-mono font-bold text-lg">Py</div>
+        <h1 class="text-xl font-bold tracking-tight text-slate-900 dark:text-white">PyMastery Learning Hub</h1>
+        <p id="authSubtitle" class="text-xs text-slate-500 dark:text-slate-400">One-time Master Admin Setup</p>
+      </div>
+
+      <div class="p-6 sm:p-7 space-y-4">
+        <!-- Alert Banner -->
+        <div id="authAlert" class="hidden rounded-xl px-3.5 py-2.5 text-xs font-medium leading-relaxed"></div>
+
+        <!-- FIRST-TIME ONLY: MASTER ADMIN SETUP -->
+        <form id="masterSetupForm" class="space-y-3.5 hidden">
+          <div class="rounded-xl bg-violet-50 dark:bg-violet-500/10 border border-violet-200 dark:border-violet-500/30 p-3 text-xs text-violet-900 dark:text-violet-200 leading-relaxed">
+            <strong>First-time setup:</strong> Create the <strong>Master Admin</strong> account. This is asked only once — after this, everyone signs in through the login page.
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1" for="maName">Admin Full Name</label>
+            <input id="maName" type="text" required placeholder="e.g. Ananya Sharma" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-pyblue-500/40" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1" for="maEmail">Admin Email / Username</label>
+            <input id="maEmail" type="text" required placeholder="admin@pymastery.local" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-pyblue-500/40" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1" for="maPassword">Password</label>
+            <input id="maPassword" type="password" required minlength="6" placeholder="At least 6 characters" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-pyblue-500/40" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1" for="maPasswordConfirm">Confirm Password</label>
+            <input id="maPasswordConfirm" type="password" required minlength="6" placeholder="Re-enter password" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-pyblue-500/40" />
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-semibold text-sm shadow-sm transition-colors">
+            Create Master Admin &amp; Enter
+          </button>
+        </form>
+
+        <!-- SUBSEQUENT VISITS: SIGN IN / REQUEST ACCESS -->
+        <div id="authLoginContainer" class="hidden space-y-4">
+          <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-800">
+            <button id="authTabSignIn" type="button" class="py-2 rounded-lg text-xs font-semibold bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm transition-colors">Sign In</button>
+            <button id="authTabSignUp" type="button" class="py-2 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 transition-colors">Sign Up</button>
+          </div>
+
+          <form id="signInForm" class="space-y-3.5">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1" for="siEmail">Email / Username</label>
+              <input id="siEmail" type="text" required placeholder="Enter your email or username" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-pyblue-500/40" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1" for="siPassword">Password</label>
+              <input id="siPassword" type="password" required placeholder="Enter your password" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-pyblue-500/40" />
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-pyblue-500 hover:bg-pyblue-600 text-white font-semibold text-sm shadow-sm transition-colors">
+              Sign In
+            </button>
+          </form>
+
+          <form id="signUpForm" class="space-y-3.5 hidden">
+            <div class="rounded-xl bg-sky-50 dark:bg-sky-500/10 border border-sky-200 dark:border-sky-500/30 p-2.5 text-[11px] text-sky-900 dark:text-sky-200">
+              <strong>User Sign Up:</strong> After you sign up, the <strong>Master Admin must accept your account</strong> before you can sign in.
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1" for="suName">Full Name</label>
+              <input id="suName" type="text" required placeholder="Your full name" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-pyblue-500/40" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1" for="suEmail">Email / Username</label>
+              <input id="suEmail" type="text" required placeholder="you@example.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-pyblue-500/40" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1" for="suPassword">Password</label>
+              <input id="suPassword" type="password" required minlength="6" placeholder="At least 6 characters" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-pyblue-500/40" />
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-sm transition-colors">
+              Sign Up (Await Admin Approval)
+            </button>
+          </form>
+        </div>
+
+        <p class="text-[10px] text-center text-slate-400 dark:text-slate-500 pt-1">
+          Demo browser-side authentication — accounts &amp; approvals are stored locally in this browser.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Navbar -->
+  <header class="sticky top-0 z-40 border-b border-slate-200 dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 backdrop-blur">
+    <div class="max-w-[1440px] mx-auto px-3 sm:px-5 h-16 flex items-center justify-between gap-2">
+      <!-- Brand + Mobile Sidebar Toggle -->
+      <div class="flex items-center gap-2.5 shrink-0">
+        <button id="btnMobileSidebar" class="lg:hidden p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300" aria-label="Toggle curriculum menu">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+        <button id="btnBrandHome" class="flex items-center gap-2 text-left group">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-pyblue-500 to-sky-400 flex items-center justify-center shadow-sm text-white font-mono font-bold text-sm">Py</div>
+          <div class="hidden sm:block leading-tight">
+            <div class="font-bold text-slate-900 dark:text-white tracking-tight text-sm flex items-center gap-1.5">
+              PyMastery
+              <span class="px-1.5 py-0.5 text-[10px] rounded-md bg-pygold-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300 font-semibold">3.12+</span>
+            </div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400">Beginner → Pro &amp; OOPs</div>
+          </div>
+        </button>
+      </div>
+
+      <!-- Main Navigation Tabs -->
+      <nav class="hidden md:flex items-center gap-1 bg-slate-100/90 dark:bg-slate-800/80 p-1 rounded-xl border border-slate-200/70 dark:border-slate-700/60" aria-label="Primary navigation">
+        <button data-tab="learn" class="tab-btn px-3 py-1.5 rounded-lg text-sm font-medium transition-colors flex items-center gap-1.5 whitespace-nowrap">
+          <i data-lucide="book-open" class="w-4 h-4"></i> Learn
+        </button>
+        <button data-tab="oops" class="tab-btn px-3 py-1.5 rounded-lg text-sm font-medium transition-colors flex items-center gap-1.5 whitespace-nowrap">
+          <i data-lucide="boxes" class="w-4 h-4"></i> OOPs Lab
+        </button>
+        <button data-tab="practice" class="tab-btn px-3 py-1.5 rounded-lg text-sm font-medium transition-colors flex items-center gap-1.5 whitespace-nowrap">
+          <i data-lucide="check-circle-2" class="w-4 h-4"></i> Practice
+        </button>
+        <button data-tab="playground" class="tab-btn px-3 py-1.5 rounded-lg text-sm font-medium transition-colors flex items-center gap-1.5 whitespace-nowrap">
+          <i data-lucide="terminal" class="w-4 h-4"></i> Compiler
+        </button>
+        <button data-tab="cheatsheet" class="tab-btn px-3 py-1.5 rounded-lg text-sm font-medium transition-colors flex items-center gap-1.5 whitespace-nowrap">
+          <i data-lucide="file-code-2" class="w-4 h-4"></i> Cheat Sheet
+        </button>
+        <button id="navAdminBtn" data-tab="admin" class="tab-btn hidden px-3 py-1.5 rounded-lg text-sm font-medium transition-colors flex items-center gap-1.5 whitespace-nowrap">
+          <i data-lucide="shield-check" class="w-4 h-4 text-violet-500"></i> Admin
+          <span id="adminPendingBadge" class="hidden px-1.5 py-0.5 text-[10px] rounded-full bg-rose-500 text-white font-bold leading-none">0</span>
+        </button>
+      </nav>
+
+      <!-- Right Actions: Search trigger, Progress, Theme -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btnProgressModal" class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700/70 transition-colors text-xs font-medium">
+          <div class="w-12 sm:w-16 h-2 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+            <div id="topProgressBar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
+          </div>
+          <span id="topProgressText" class="text-slate-700 dark:text-slate-200 tabular-nums">0/40</span>
+        </button>
+        <div id="userMenuWrap" class="hidden items-center gap-1.5 pl-2 border-l border-slate-200 dark:border-slate-700">
+          <span id="currentUserChip" class="hidden sm:inline-flex items-center gap-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 max-w-[140px] truncate"></span>
+          <button id="btnSignOut" class="p-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 dark:hover:bg-rose-500/15 dark:hover:text-rose-300 text-slate-600 dark:text-slate-300 transition-colors" title="Sign Out" aria-label="Sign out">
+            <i data-lucide="log-out" class="w-4 h-4"></i>
+          </button>
+        </div>
+        <button id="btnTheme" class="p-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700/70 text-slate-600 dark:text-slate-300 transition-colors" aria-label="Toggle dark mode">
+          <i id="themeIcon" data-lucide="moon" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Tab Bar -->
+    <div class="md:hidden flex items-center gap-1 px-3 pb-2 overflow-x-auto no-scrollbar">
+      <button data-tab="learn" class="tab-btn px-2.5 py-1 rounded-lg text-xs font-medium whitespace-nowrap flex items-center gap-1"><i data-lucide="book-open" class="w-3.5 h-3.5"></i> Learn</button>
+      <button data-tab="oops" class="tab-btn px-2.5 py-1 rounded-lg text-xs font-medium whitespace-nowrap flex items-center gap-1"><i data-lucide="boxes" class="w-3.5 h-3.5"></i> OOPs</button>
+      <button data-tab="practice" class="tab-btn px-2.5 py-1 rounded-lg text-xs font-medium whitespace-nowrap flex items-center gap-1"><i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> Practice</button>
+      <button data-tab="playground" class="tab-btn px-2.5 py-1 rounded-lg text-xs font-medium whitespace-nowrap flex items-center gap-1"><i data-lucide="terminal" class="w-3.5 h-3.5"></i> Compiler</button>
+      <button data-tab="cheatsheet" class="tab-btn px-2.5 py-1 rounded-lg text-xs font-medium whitespace-nowrap flex items-center gap-1"><i data-lucide="file-code-2" class="w-3.5 h-3.5"></i> Cheat Sheet</button>
+      <button id="navAdminBtnMobile" data-tab="admin" class="tab-btn hidden px-2.5 py-1 rounded-lg text-xs font-medium whitespace-nowrap flex items-center gap-1"><i data-lucide="shield-check" class="w-3.5 h-3.5 text-violet-500"></i> Admin <span id="adminPendingBadgeMobile" class="hidden px-1 py-0.5 text-[9px] rounded-full bg-rose-500 text-white font-bold">0</span></button>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <div class="flex-1 max-w-[1440px] w-full mx-auto relative">
+
+    <!-- ==================== TAB 1: LEARN ==================== -->
+    <section id="view-learn" class="tab-view flex min-h-[calc(100vh-4rem)]">
+      <!-- Sidebar Backdrop (Mobile) -->
+      <div id="sidebarBackdrop" class="fixed inset-0 bg-slate-900/50 z-30 hidden lg:hidden"></div>
+
+      <!-- Curriculum Sidebar -->
+      <aside id="curriculumSidebar" class="fixed lg:sticky top-16 left-0 z-30 w-80 max-w-[88vw] h-[calc(100vh-4rem)] bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 shrink-0">
+        <div class="p-3.5 border-b border-slate-200 dark:border-slate-800 space-y-2.5">
+          <div class="relative">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input id="searchLessons" type="text" placeholder="Search all Python &amp; OOPs topics..." class="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/90 focus:outline-none focus:ring-2 focus:ring-pyblue-500/40 focus:border-pyblue-500" />
+          </div>
+          <div class="flex items-center gap-1 overflow-x-auto pb-0.5 text-[11px]" id="levelFilters">
+            <button data-level="All" class="lvl-pill px-2.5 py-1 rounded-full font-medium whitespace-nowrap bg-pyblue-500 text-white">All</button>
+            <button data-level="Beginner" class="lvl-pill px-2.5 py-1 rounded-full font-medium whitespace-nowrap bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Beginner</button>
+            <button data-level="Intermediate" class="lvl-pill px-2.5 py-1 rounded-full font-medium whitespace-nowrap bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Interm.</button>
+            <button data-level="OOPs" class="lvl-pill px-2.5 py-1 rounded-full font-medium whitespace-nowrap bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">OOPs</button>
+            <button data-level="Advanced" class="lvl-pill px-2.5 py-1 rounded-full font-medium whitespace-nowrap bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Adv.</button>
+            <button data-level="Pro" class="lvl-pill px-2.5 py-1 rounded-full font-medium whitespace-nowrap bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Pro</button>
+            <button data-level="Saved" class="lvl-pill px-2.5 py-1 rounded-full font-medium whitespace-nowrap bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">★ Saved</button>
+          </div>
+        </div>
+        <div id="sidebarModules" class="flex-1 overflow-y-auto sidebar-scroll p-2.5 space-y-2"></div>
+      </aside>
+
+      <!-- Lesson Content Area -->
+      <main class="flex-1 min-w-0 px-4 sm:px-8 lg:px-12 py-6 sm:py-8">
+        <div id="lessonContainer" class="max-w-4xl mx-auto"></div>
+      </main>
+    </section>
+
+    <!-- ==================== TAB 2: OOPs LAB ==================== -->
+    <section id="view-oops" class="tab-view hidden px-4 sm:px-8 py-6 sm:py-8">
+      <div class="max-w-6xl mx-auto space-y-8">
+        <div class="rounded-2xl bg-gradient-to-br from-violet-600 via-indigo-600 to-pyblue-600 text-white p-6 sm:p-8 shadow-lg">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="space-y-2 max-w-2xl">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/15 text-xs font-semibold backdrop-blur">
+                <i data-lucide="boxes" class="w-3.5 h-3.5"></i> Complete OOPs Visual Lab
+              </span>
+              <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">Master Object-Oriented Programming in Python</h1>
+              <p class="text-indigo-100 text-sm sm:text-base">Explore the 4 core pillars, inspect live C3 Method Resolution Order (MRO) for multiple inheritance, and master every essential Dunder method.</p>
+            </div>
+            <button id="btnJumpOopsLesson" class="shrink-0 self-start md:self-center px-4 py-2.5 rounded-xl bg-white text-indigo-700 font-semibold text-sm hover:bg-indigo-50 transition-colors shadow-sm flex items-center gap-2">
+              Open Module 5 Lessons <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- 4 Pillars Interactive Cards -->
+        <div class="space-y-4">
+          <h2 class="text-lg font-bold tracking-tight flex items-center gap-2">
+            <i data-lucide="layers" class="w-5 h-5 text-violet-500"></i> The 4 Pillars of OOPs
+          </h2>
+          <div id="pillarsTabs" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
+          <div id="pillarDetail" class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-sm"></div>
+        </div>
+
+        <!-- Interactive MRO Visualizer -->
+        <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-sm space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-bold tracking-tight flex items-center gap-2">
+                <i data-lucide="git-branch" class="w-5 h-5 text-pyblue-500"></i> Interactive MRO &amp; Inheritance Visualizer
+              </h2>
+              <p class="text-sm text-slate-500 dark:text-slate-400">See how Python resolves method calls using C3 Linearization.</p>
+            </div>
+            <div class="flex flex-wrap gap-1.5" id="mroSelector"></div>
+          </div>
+          <div class="grid lg:grid-cols-2 gap-5 items-start">
+            <div id="mroDiagram" class="rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 p-4 flex items-center justify-center min-h-[240px]"></div>
+            <div id="mroExplanation" class="space-y-4"></div>
+          </div>
+        </div>
+
+        <!-- Dunder Methods Explorer -->
+        <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-sm space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-bold tracking-tight flex items-center gap-2">
+                <i data-lucide="sparkles" class="w-5 h-5 text-amber-500"></i> Magic (Dunder) Methods Reference
+              </h2>
+              <p class="text-sm text-slate-500 dark:text-slate-400">Search and filter Python's special double-underscore protocols.</p>
+            </div>
+            <input id="dunderSearch" type="text" placeholder="Filter e.g. __add__, repr, context..." class="px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 w-full sm:w-64 focus:outline-none focus:ring-2 focus:ring-pyblue-500/40" />
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-200 dark:border-slate-800 text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                  <th class="py-2.5 pr-4">Method</th>
+                  <th class="py-2.5 pr-4">Category</th>
+                  <th class="py-2.5 pr-4">Triggered By</th>
+                  <th class="py-2.5">Purpose</th>
+                </tr>
+              </thead>
+              <tbody id="dunderTableBody" class="divide-y divide-slate-100 dark:divide-slate-800/70"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: PRACTICE ==================== -->
+    <section id="view-practice" class="tab-view hidden px-4 sm:px-8 py-6 sm:py-8">
+      <div class="max-w-5xl mx-auto space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div>
+            <h1 class="text-2xl font-bold tracking-tight">Practice Arena: Quizzes &amp; Code Challenges</h1>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Test your mastery from Python basics to OOPs, generators, async, and internals.</p>
+          </div>
+          <div class="flex items-center gap-2 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl self-start">
+            <button id="practiceSubQuiz" class="px-3.5 py-1.5 rounded-lg text-sm font-medium bg-white dark:bg-slate-700 shadow-sm text-slate-900 dark:text-white">MCQs</button>
+            <button id="practiceSubChallenge" class="px-3.5 py-1.5 rounded-lg text-sm font-medium text-slate-600 dark:text-slate-300">Output Challenges</button>
+          </div>
+        </div>
+
+        <!-- Quiz Sub-view -->
+        <div id="quizPanel" class="space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4">
+            <div class="flex flex-wrap gap-1.5" id="quizTopicFilters"></div>
+            <div class="flex items-center gap-3 text-sm">
+              <span class="font-medium text-slate-600 dark:text-slate-300">Score: <strong id="quizScoreText" class="text-emerald-600 dark:text-emerald-400 tabular-nums">0/0</strong></span>
+              <button id="btnResetQuiz" class="px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium">Reset</button>
+            </div>
+          </div>
+          <div id="quizCardContainer"></div>
+        </div>
+
+        <!-- Output Challenges Sub-view -->
+        <div id="challengePanel" class="hidden space-y-4"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: REAL PYTHON COMPILER (PYODIDE WASM) ==================== -->
+    <section id="view-playground" class="tab-view hidden px-4 sm:px-8 py-6 sm:py-8">
+      <div class="max-w-6xl mx-auto space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div>
+            <h1 class="text-2xl font-bold tracking-tight flex items-center gap-2">
+              <i data-lucide="terminal" class="w-6 h-6 text-emerald-500"></i> Python 3.12 Compiler &amp; Package Manager
+            </h1>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Real CPython compiled to WebAssembly via Pyodide — run full OOPs, stdlib, NumPy, Pandas, Matplotlib charts, and install pure-Python PyPI packages with <code class="font-mono text-xs px-1.5 py-0.5 rounded bg-slate-200/70 dark:bg-slate-800">micropip</code>.</p>
+          </div>
+          <div class="flex items-center gap-2 self-start">
+            <span id="pyRuntimeBadge" class="text-xs px-3 py-1 rounded-full bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300 font-medium flex items-center gap-1.5">
+              <span id="pyRuntimeDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+              <span id="pyRuntimeText">Python 3.12 idle (loads on first run)</span>
+            </span>
+          </div>
+        </div>
+
+        <!-- Package Installer Bar -->
+        <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm space-y-3">
+          <div class="flex flex-col md:flex-row md:items-center gap-2.5">
+            <div class="flex items-center gap-2 text-xs font-bold text-slate-700 dark:text-slate-200 shrink-0">
+              <i data-lucide="package" class="w-4 h-4 text-pyblue-500"></i> Install Packages (pip / micropip):
+            </div>
+            <div class="flex flex-1 gap-2 min-w-0">
+              <input id="pkgInput" type="text" placeholder="e.g. numpy, pandas, matplotlib, tabulate, faker..." class="flex-1 min-w-0 px-3 py-1.5 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-mono focus:outline-none focus:ring-2 focus:ring-pyblue-500/40" />
+              <button id="btnInstallPkg" class="px-3.5 py-1.5 rounded-lg bg-pyblue-500 hover:bg-pyblue-600 text-white text-xs font-semibold transition-colors shrink-0 flex items-center gap-1.5">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i> Install
+              </button>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-[11px] font-medium text-slate-500 dark:text-slate-400 mr-1">Quick install:</span>
+            <button data-qpkg="numpy" class="qpkg-btn px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 hover:border-pyblue-500 text-xs font-mono transition-colors">numpy</button>
+            <button data-qpkg="pandas" class="qpkg-btn px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 hover:border-pyblue-500 text-xs font-mono transition-colors">pandas</button>
+            <button data-qpkg="matplotlib" class="qpkg-btn px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 hover:border-pyblue-500 text-xs font-mono transition-colors">matplotlib</button>
+            <button data-qpkg="scipy" class="qpkg-btn px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 hover:border-pyblue-500 text-xs font-mono transition-colors">scipy</button>
+            <button data-qpkg="sympy" class="qpkg-btn px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 hover:border-pyblue-500 text-xs font-mono transition-colors">sympy</button>
+            <button data-qpkg="scikit-learn" class="qpkg-btn px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 hover:border-pyblue-500 text-xs font-mono transition-colors">scikit-learn</button>
+            <button data-qpkg="networkx" class="qpkg-btn px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 hover:border-pyblue-500 text-xs font-mono transition-colors">networkx</button>
+            <button data-qpkg="pillow" class="qpkg-btn px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 hover:border-pyblue-500 text-xs font-mono transition-colors">pillow</button>
+            <button data-qpkg="tabulate" class="qpkg-btn px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 hover:border-pyblue-500 text-xs font-mono transition-colors">tabulate</button>
+          </div>
+          <div id="installedPkgList" class="text-[11px] text-slate-500 dark:text-slate-400">
+            Pre-included: full Python 3.12 stdlib (<code class="font-mono">math</code>, <code class="font-mono">json</code>, <code class="font-mono">re</code>, <code class="font-mono">sqlite3</code>, <code class="font-mono">collections</code>, <code class="font-mono">itertools</code>, <code class="font-mono">functools</code>, <code class="font-mono">dataclasses</code>, <code class="font-mono">asyncio</code>, etc.).
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-1.5" id="playgroundPresets"></div>
+
+        <div class="grid lg:grid-cols-2 gap-4">
+          <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-900 overflow-hidden shadow-lg flex flex-col">
+            <div class="px-4 py-2.5 bg-slate-800/90 border-b border-slate-700/80 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 text-xs text-slate-300 font-mono">
+                <span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                <span class="ml-1">main.py</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <button id="btnCopyPlayground" class="px-2.5 py-1 rounded-md bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-medium transition-colors flex items-center gap-1">
+                  <i data-lucide="copy" class="w-3 h-3"></i> Copy
+                </button>
+                <button id="btnRunPlayground" class="px-3.5 py-1 rounded-md bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold transition-colors flex items-center gap-1">
+                  <i data-lucide="play" class="w-3 h-3 fill-current"></i> Run Code
+                </button>
+              </div>
+            </div>
+            <textarea id="playgroundEditor" spellcheck="false" class="w-full h-80 lg:h-[26rem] p-4 bg-slate-950 text-slate-100 font-mono text-sm leading-relaxed resize-none focus:outline-none code-scroll"></textarea>
+            <div class="px-4 py-2 bg-slate-900 border-t border-slate-800 flex items-center justify-between text-[11px] text-slate-400">
+              <span>Tip: Press <kbd class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 font-mono">Ctrl+Enter</kbd> to run</span>
+              <span id="pyExecTime" class="font-mono text-slate-400"></span>
+            </div>
+          </div>
+
+          <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-900 overflow-hidden shadow-lg flex flex-col">
+            <div class="px-4 py-2.5 bg-slate-800/90 border-b border-slate-700/80 flex items-center justify-between">
+              <span class="text-xs font-mono text-slate-300 flex items-center gap-1.5">
+                <i data-lucide="terminal" class="w-3.5 h-3.5 text-emerald-400"></i> Console Output &amp; Plots
+              </span>
+              <button id="btnClearOutput" class="text-xs text-slate-400 hover:text-white transition-colors">Clear</button>
+            </div>
+            <div class="flex-1 min-h-[16rem] max-h-[28rem] overflow-auto code-scroll bg-slate-950/95 p-4 space-y-3">
+              <pre id="playgroundOutput" class="text-emerald-300 font-mono text-sm leading-relaxed whitespace-pre-wrap">Click "Run Code" to start the real Python 3.12 compiler (Pyodide WASM)…</pre>
+              <div id="playgroundPlots" class="space-y-3"></div>
+            </div>
+            <div id="playgroundNote" class="px-4 py-2 bg-slate-900 border-t border-slate-800 text-[11px] text-slate-400">
+              Runs real Python in your browser with automatic import loading for common scientific packages. Pure-Python PyPI wheels install via micropip; OS-level C/socket libraries require local Python.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: CHEAT SHEET ==================== -->
+    <section id="view-cheatsheet" class="tab-view hidden px-4 sm:px-8 py-6 sm:py-8">
+      <div class="max-w-6xl mx-auto space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h1 class="text-2xl font-bold tracking-tight">Python Master Cheat Sheet</h1>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">One-glance reference for syntax, data structures, OOPs, comprehensions, regex, async, and stdlib.</p>
+          </div>
+          <input id="cheatSearch" type="text" placeholder="Filter cheat sheet..." class="px-3.5 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 w-full sm:w-64 focus:outline-none focus:ring-2 focus:ring-pyblue-500/40" />
+        </div>
+        <div id="cheatGrid" class="grid md:grid-cols-2 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 6: ADMIN PANEL ==================== -->
+    <section id="view-admin" class="tab-view hidden px-4 sm:px-8 py-6 sm:py-8">
+      <div class="max-w-6xl mx-auto space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h1 class="text-2xl font-bold tracking-tight flex items-center gap-2">
+              <i data-lucide="shield-check" class="w-6 h-6 text-violet-500"></i> Master Admin Dashboard
+            </h1>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">View registered users and approve, reject, or remove access to PyMastery.</p>
+          </div>
+          <span class="text-xs px-3 py-1 rounded-full bg-violet-100 text-violet-700 dark:bg-violet-500/20 dark:text-violet-300 font-semibold self-start">Master Admin Only</span>
+        </div>
+
+        <!-- KPI Summary -->
+        <div id="adminKpis" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
+
+        <!-- Filter Bar -->
+        <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm overflow-hidden">
+          <div class="p-4 border-b border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex flex-wrap gap-1.5" id="adminStatusFilters">
+              <button data-af="all" class="af-pill px-3 py-1 rounded-full text-xs font-semibold bg-pyblue-500 text-white">All</button>
+              <button data-af="pending" class="af-pill px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Pending</button>
+              <button data-af="approved" class="af-pill px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Approved</button>
+              <button data-af="rejected" class="af-pill px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Rejected</button>
+            </div>
+            <input id="adminUserSearch" type="text" placeholder="Search users by name or email..." class="px-3.5 py-1.5 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 w-full sm:w-64 focus:outline-none focus:ring-2 focus:ring-pyblue-500/40" />
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-200 dark:border-slate-800 text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400 bg-slate-50/70 dark:bg-slate-800/40">
+                  <th class="py-3 px-4">User</th>
+                  <th class="py-3 px-4">Email / Username</th>
+                  <th class="py-3 px-4">Role</th>
+                  <th class="py-3 px-4">Status</th>
+                  <th class="py-3 px-4">Progress</th>
+                  <th class="py-3 px-4">Joined</th>
+                  <th class="py-3 px-4 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="adminUsersTableBody" class="divide-y divide-slate-100 dark:divide-slate-800/70"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- In-page Delete User Confirmation Modal -->
+    <div id="deleteUserModal" class="fixed inset-0 z-[55] hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+      <div class="w-full max-w-sm rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl p-5 space-y-4">
+        <h3 class="font-bold text-base text-slate-900 dark:text-white">Remove User Account?</h3>
+        <p id="deleteUserModalText" class="text-sm text-slate-600 dark:text-slate-300"></p>
+        <div class="flex justify-end gap-2">
+          <button id="btnCancelDeleteUser" class="px-3.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-800">Cancel</button>
+          <button id="btnConfirmDeleteUser" class="px-3.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold">Delete User</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Progress Modal -->
+  <div id="progressModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+    <div class="w-full max-w-lg rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <h3 class="font-bold text-base flex items-center gap-2">
+          <i data-lucide="award" class="w-5 h-5 text-amber-500"></i> Your Python Learning Progress
+        </h3>
+        <button id="btnCloseProgressModal" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="progressModalBody" class="p-5 space-y-4 max-h-[70vh] overflow-y-auto sidebar-scroll"></div>
+      <div class="px-5 py-3 bg-slate-50 dark:bg-slate-800/60 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <button id="btnResetProgress" class="text-xs font-medium text-rose-600 hover:text-rose-700 dark:text-rose-400">Reset Progress</button>
+        <button id="btnCloseProgressOk" class="px-4 py-1.5 rounded-lg bg-pyblue-500 hover:bg-pyblue-600 text-white text-xs font-semibold">Keep Learning</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+// ==================== COMPLETE PYTHON CURRICULUM (10 MODULES, 40 LESSONS) ====================
+const MODULES = [
+  { id: 'm1', title: '1. Foundations & Setup', level: 'Beginner', color: 'sky', lessons: ['l1_1','l1_2','l1_3','l1_4'] },
+  { id: 'm2', title: '2. Control Flow & Logic', level: 'Beginner', color: 'emerald', lessons: ['l2_1','l2_2','l2_3'] },
+  { id: 'm3', title: '3. Core Data Structures', level: 'Beginner', color: 'teal', lessons: ['l3_1','l3_2','l3_3','l3_4','l3_5'] },
+  { id: 'm4', title: '4. Functions & Functional', level: 'Intermediate', color: 'blue', lessons: ['l4_1','l4_2','l4_3','l4_4','l4_5'] },
+  { id: 'm5', title: '5. Complete OOPs Mastery', level: 'OOPs', color: 'violet', lessons: ['l5_1','l5_2','l5_3','l5_4','l5_5','l5_6','l5_7','l5_8'] },
+  { id: 'm6', title: '6. Modules, Errors & Packaging', level: 'Intermediate', color: 'indigo', lessons: ['l6_1','l6_2','l6_3'] },
+  { id: 'm7', title: '7. Files, Data & Regex', level: 'Intermediate', color: 'cyan', lessons: ['l7_1','l7_2','l7_3'] },
+  { id: 'm8', title: '8. Iterators, Generators & Decorators', level: 'Advanced', color: 'amber', lessons: ['l8_1','l8_2','l8_3'] },
+  { id: 'm9', title: '9. Typing, Concurrency & Async', level: 'Pro', color: 'rose', lessons: ['l9_1','l9_2','l9_3'] },
+  { id: 'm10', title: '10. Internals, Testing & Architecture', level: 'Pro', color: 'purple', lessons: ['l10_1','l10_2','l10_3','l10_4'] }
+];
+
+const LESSONS = {
+  // ---- MODULE 1 ----
+  l1_1: {
+    module: 'm1', level: 'Beginner', time: '5 min',
+    title: 'How Python Works & PEP 8 Basics',
+    summary: 'Understand CPython execution, indentation rules, bytecode compilation, and clean Pythonic style.',
+    sections: [
+      { h: 'Execution Pipeline', p: 'Python is an interpreted, high-level, dynamically typed language. When you run a .py file in CPython, source code is parsed into an AST, compiled into platform-independent bytecode (.pyc cached in __pycache__), and executed by the Python Virtual Machine (PVM).' },
+      { h: 'Why Indentation Matters', p: 'Instead of curly braces {}, Python uses consistent whitespace (4 spaces per PEP 8) to define code blocks. This enforces readable code across every team and library.' }
+    ],
+    code: `# hello.py — Clean PEP 8 Python style
+def greet(name: str) -> str:
+    """Return a friendly greeting."""
+    return f"Hello, {name}! Welcome to Python."
+
+if __name__ == "__main__":
+    print(greet("Developer"))
+    print("Block scoping uses 4-space indentation.")`,
+    output: `Hello, Developer! Welcome to Python.\nBlock scoping uses 4-space indentation.`,
+    tips: ['Use 4 spaces per indent (never mix tabs and spaces).', 'Variable & function names use snake_case; classes use PascalCase; constants use UPPER_SNAKE_CASE.', 'Keep lines readable (79–88 chars, standard with Ruff/Black).']
+  },
+  l1_2: {
+    module: 'm1', level: 'Beginner', time: '6 min',
+    title: 'Variables, Data Types & Mutability',
+    summary: 'Master core primitive types, dynamic typing, object references, id(), type(), and mutability.',
+    sections: [
+      { h: 'Everything Is an Object', p: 'In Python, variables are labels (references) pointing to objects in memory — not fixed memory boxes. You can inspect an object’s type with type(x) and its memory identity with id(x).' },
+      { h: 'Core Built-in Types', p: 'Immutable types cannot be modified in place: int (arbitrary precision), float (IEEE 754), complex, str, bool (subclass of int), bytes, tuple, frozenset, None. Mutable types can change in place: list, dict, set, bytearray.' }
+    ],
+    code: `age = 25                  # int (arbitrary precision!)
+pi = 3.14159              # float
+name = "Aarav"            # str
+is_pro = True             # bool (isinstance(True, int) == True)
+nothing = None            # NoneType
+
+# Type conversion (casting)
+score = int("98") + 2
+print(type(score), score)
+print(id(age), isinstance(is_pro, int))
+
+# Dynamic rebinding
+x = 10
+x = "now a string"
+print(x, type(x))`,
+    output: `<class 'int'> 100\n140234829312 True\nnow a string <class 'str'>`,
+    tips: ['Always compare against None using `is None` or `is not None`, never `==`.', 'Because bool subclasses int, `True + True == 2` and `sum([True, False, True]) == 2`.', 'Python ints never overflow — they grow dynamically with memory.']
+  },
+  l1_3: {
+    module: 'm1', level: 'Beginner', time: '5 min',
+    title: 'Input, Output & f-String Formatting',
+    summary: 'Format strings cleanly with modern f-strings, precision specifiers, debug syntax, and print() options.',
+    sections: [
+      { h: 'Modern f-Strings (Python 3.6+)', p: 'f-strings evaluate expressions inline inside curly braces and are faster and clearer than % formatting or .format(). In Python 3.8+, adding `=` prints both the variable name and value for instant debugging.' },
+      { h: 'print() & input()', p: 'input() always returns a str — convert with int() or float() when reading numbers. print() supports custom sep, end, file, and flush parameters.' }
+    ],
+    code: `item = "Laptop"
+price = 74999.5
+qty = 2
+total = price * qty
+
+print(f"{item}: ₹{price:,.2f} x {qty} = ₹{total:,.2f}")
+print(f"{qty=}, {total=:.1f}")       # Debug syntax
+print(f"{'CENTER':^14}")             # Alignment: < left, > right, ^ center
+print("A", "B", "C", sep=" | ", end=" !\n")`,
+    output: `Laptop: ₹74,999.50 x 2 = ₹149,999.00\nqty=2, total=149999.0\n    CENTER    \nA | B | C !`,
+    tips: ['In Python 3.12+, f-strings allow reusing the same quotes and multiline expressions inside {}.', 'Use `:,.2f` for readable currency/number formatting.', 'Use `f"{num:05d}"` for zero-padding (e.g., 00042).']
+  },
+  l1_4: {
+    module: 'm1', level: 'Beginner', time: '6 min',
+    title: 'Operators, Precedence & `is` vs `==`',
+    summary: 'Understand arithmetic, comparison, logical short-circuiting, bitwise, walrus (:=), and identity operators.',
+    sections: [
+      { h: 'Identity vs Equality', p: '`==` checks value equality (__eq__). `is` checks whether two variables point to the exact same object in memory (same id()). Two separate lists with [1, 2] are equal (==) but NOT identical (is).' },
+      { h: 'Short-Circuiting & Walrus Operator', p: '`and` and `or` return the deciding operand, not always a bool. The walrus operator `:=` (Python 3.8+) assigns inside an expression, reducing duplicate calls in loops and conditionals.' }
+    ],
+    code: `print(7 / 2, 7 // 2, 7 % 2, 2 ** 5)  # /, floor //, mod %, power **
+
+a = [1, 2, 3]
+b = [1, 2, 3]
+c = a
+print(a == b, a is b, a is c)        # True, False, True
+
+# Short-circuit default
+user = ""
+display = user or "Guest"
+print("Hello,", display)
+
+# Chained comparisons & walrus operator
+x = 15
+print(10 < x < 20)
+if (n := len("python")) > 4:
+    print(f"Length is {n}")`,
+    output: `3.5 3 1 32\nTrue False True\nHello, Guest\nTrue\nLength is 6`,
+    tips: ['Never use `is` for comparing numbers or strings (CPython small-int caching hides bugs!).', 'Bitwise operators (`&`, `|`, `^`, `~`, `<<`, `>>`) operate on binary bits — useful for flags and fast math.', 'Precedence: `()` → `**` → unary → `* / // %` → `+ -` → comparisons → `not` → `and` → `or`.']
+  },
+
+  // ---- MODULE 2 ----
+  l2_1: {
+    module: 'm2', level: 'Beginner', time: '5 min',
+    title: 'Conditionals & Truthy/Falsy Rules',
+    summary: 'Branch cleanly with if/elif/else, ternary expressions, and Python’s universal truthiness rules.',
+    sections: [
+      { h: 'Truthy & Falsy Values', p: 'In a boolean context, these are always Falsy: `None`, `False`, `0`, `0.0`, `""`, `[]`, `{}`, `set()`, `()`, and custom objects whose `__bool__` returns False or `__len__` returns 0. Almost everything else is Truthy.' },
+      { h: 'Clean Guard Clauses', p: 'Prefer flat, readable early returns (guard clauses) over deeply nested if statements. Use the ternary expression `a if cond else b` only for short, clear assignments.' }
+    ],
+    code: `score = 86
+if score >= 90:
+    grade = "A+"
+elif score >= 80:
+    grade = "A"
+elif score >= 70:
+    grade = "B"
+else:
+    grade = "C"
+
+status = "Pass" if score >= 50 else "Fail"
+print(f"Grade: {grade} ({status})")
+
+items = []
+if not items:
+    print("Cart is empty (falsy list)")`,
+    output: `Grade: A (Pass)\nCart is empty (falsy list)`,
+    tips: ['Write `if not items:` instead of `if len(items) == 0:` — more Pythonic and idiomatic.', 'Avoid chaining ternary expressions; switch to if/elif/else for clarity.']
+  },
+  l2_2: {
+    module: 'm2', level: 'Beginner', time: '6 min',
+    title: 'Loops, range(), break, continue & loop-else',
+    summary: 'Iterate confidently with for and while loops, enumerate, zip, and the misunderstood else clause on loops.',
+    sections: [
+      { h: 'Pythonic Iteration', p: 'Python’s `for` loop is a foreach loop over any iterable. Avoid manual index counters (`for i in range(len(xs))`) — use `enumerate(xs)` for index + value, and `zip(a, b)` for parallel iteration.' },
+      { h: 'The `for...else` Clause', p: 'The `else` block on a `for` or `while` loop executes ONLY if the loop completes normally without hitting a `break`. It is perfect for search loops ("if not found").' }
+    ],
+    code: `for idx, lang in enumerate(["Python", "Rust", "Go"], start=1):
+    print(f"{idx}. {lang}")
+
+# for...else prime check
+num = 17
+for d in range(2, int(num ** 0.5) + 1):
+    if num % d == 0:
+        print(f"{num} is composite ({d})")
+        break
+else:
+    print(f"{num} is prime!")`,
+    output: `1. Python\n2. Rust\n3. Go\n17 is prime!`,
+    tips: ['Use `range(start, stop, step)` — `stop` is always exclusive.', 'Use `pass` as a no-op syntactic placeholder; `continue` skips to the next iteration; `break` exits the innermost loop.']
+  },
+  l2_3: {
+    module: 'm2', level: 'Beginner', time: '5 min',
+    title: 'Structural Pattern Matching (match / case)',
+    summary: 'Use Python 3.10+ match/case to destructure sequences, dicts, classes, and add guard conditions.',
+    sections: [
+      { h: 'More Than a Switch Statement', p: 'Unlike C/Java `switch`, Python’s `match/case` destructures data shapes (lists, tuples, dicts, dataclass attributes), binds matched values to variables, and supports `if` guards.' }
+    ],
+    code: `def handle_event(event):
+    match event:
+        case {"type": "click", "x": x, "y": y} if x >= 0 and y >= 0:
+            return f"Valid click at ({x}, {y})"
+        case ("quit", code):
+            return f"Exiting with code {code}"
+        case "ping" | "heartbeat":
+            return "pong"
+        case _:
+            return "Unknown event"
+
+print(handle_event({"type": "click", "x": 120, "y": 45}))
+print(handle_event(("quit", 0)))
+print(handle_event("heartbeat"))`,
+    output: `Valid click at (120, 45)\nExiting with code 0\npong`,
+    tips: ['`case _:` is the wildcard fallback (like `default:`).', 'Patterns are checked top-to-bottom; put specific patterns before general ones.']
+  },
+
+  // ---- MODULE 3 ----
+  l3_1: {
+    module: 'm3', level: 'Beginner', time: '6 min',
+    title: 'Strings Deep Dive & Slicing',
+    summary: 'Slice strings, understand Unicode immutability, raw strings, and essential built-in string methods.',
+    sections: [
+      { h: 'Slicing Syntax `[start:stop:step]`', p: 'Negative indices count from the end (-1 is the last char). `s[::-1]` reverses a string cleanly. Because strings are immutable, every method returns a new string.' }
+    ],
+    code: `text = "  Python Mastery  "
+clean = text.strip().lower()
+print(clean, "| reversed:", clean[::-1])
+print("Words:", clean.split())
+print("Joined:", "-".join(["beginner", "to", "pro"]))
+print("Replace:", clean.replace("mastery", "3.12"))
+print("Starts with py?", clean.startswith("py"))
+print(r"Raw path: C:\new\folder")  # r"" ignores escape sequences`,
+    output: `python mastery | reversed: yretsam nohtyp\nWords: ['python', 'mastery']\nJoined: beginner-to-pro\nReplace: python 3.12\nStarts with py? True\nRaw path: C:\\new\\folder`,
+    tips: ['Use `"".join(parts)` instead of `+=` in a loop — O(n) vs O(n²).', 'Python 3 strings are full Unicode (UTF-8 by default); use `b"..."` for raw binary bytes.']
+  },
+  l3_2: {
+    module: 'm3', level: 'Beginner', time: '7 min',
+    title: 'Lists, Comprehensions & Shallow vs Deep Copy',
+    summary: 'Master dynamic arrays, in-place vs returning methods, list comprehensions, and safe copying.',
+    sections: [
+      { h: 'List Comprehensions', p: 'A concise, readable, and faster way to build lists from iterables: `[expr for x in iterable if cond]`. Avoid writing deeply nested comprehensions that hurt readability.' },
+      { h: 'Aliasing vs Copying', p: '`b = a` copies the reference, NOT the list! `a.copy()` or `a[:]` creates a shallow copy (nested mutable objects are still shared). Use `copy.deepcopy(a)` for independent nested structures.' }
+    ],
+    code: `import copy
+
+nums = [5, 2, 9, 1, 5, 6]
+nums.append(8)
+print("Sorted new:", sorted(nums), "| Original:", nums)
+nums.sort(reverse=True)  # mutates in place, returns None!
+print("In-place:", nums)
+
+squares = [n ** 2 for n in range(1, 7) if n % 2 == 0]
+print("Even squares:", squares)
+
+matrix = [[1, 2], [3, 4]]
+deep = copy.deepcopy(matrix)
+deep[0][0] = 99
+print("Original:", matrix, "| Deep:", deep)`,
+    output: `Sorted new: [1, 2, 5, 5, 6, 8, 9] | Original: [5, 2, 9, 1, 5, 6, 8]\nIn-place: [9, 8, 6, 5, 5, 2, 1]\nEven squares: [4, 16, 36]\nOriginal: [[1, 2], [3, 4]] | Deep: [[99, 2], [3, 4]]`,
+    tips: ['Never do `nums = nums.sort()` — `.sort()`, `.append()`, `.reverse()` return `None`!', 'Appending/popping at the end is O(1); inserting/popping at index 0 is O(n) — use `collections.deque` for queues.']
+  },
+  l3_3: {
+    module: 'm3', level: 'Beginner', time: '5 min',
+    title: 'Tuples, Unpacking & namedtuple',
+    summary: 'Use immutable sequences for fixed records, dictionary keys, multiple return values, and clean unpacking.',
+    sections: [
+      { h: 'Why Use Tuples?', p: 'Tuples are immutable, slightly more memory-efficient than lists, and hashable (when all elements are hashable) so they can be dictionary keys or set elements.' }
+    ],
+    code: `from collections import namedtuple
+
+# Single-element tuple needs a trailing comma!
+single = (42,)
+point = (10, 20)
+x, y = point
+
+first, *middle, last = [1, 2, 3, 4, 5]
+print(first, middle, last)
+
+User = namedtuple("User", ["name", "role"])
+u = User("Maya", "Admin")
+print(u.name, u.role)`,
+    output: `1 [2, 3, 4] 5\nMaya Admin`,
+    tips: ['Swap variables in one line without a temp variable: `a, b = b, a`.', 'Use `_` as a convention for ignored unpacked values: `host, _, port = addr`.']
+  },
+  l3_4: {
+    module: 'm3', level: 'Beginner', time: '7 min',
+    title: 'Dictionaries, Hash Tables & collections',
+    summary: 'Achieve O(1) lookups with dicts, comprehensions, merging (|), defaultdict, and Counter.',
+    sections: [
+      { h: 'How Dictionaries Work', p: 'Python dicts are open-addressing hash tables preserving insertion order (guaranteed since Python 3.7). Keys must be hashable (immutable types like str, int, tuple).' }
+    ],
+    code: `from collections import Counter, defaultdict
+
+scores = {"Alice": 92, "Bob": 85}
+print(scores.get("Charlie", 0))  # Safe lookup
+
+# Dict merge (Python 3.9+)
+merged = scores | {"Charlie": 95, "Bob": 88}
+print("Merged:", merged)
+
+# Dict comprehension
+curved = {k: v + 3 for k, v in merged.items() if v >= 88}
+print("Curved:", curved)
+
+# Counter & defaultdict
+print("Counts:", Counter("banana").most_common(2))
+groups = defaultdict(list)
+groups["backend"].append("Python")
+print(dict(groups))`,
+    output: `0\nMerged: {'Alice': 92, 'Bob': 88, 'Charlie': 95}\nCurved: {'Bob': 91, 'Alice': 95, 'Charlie': 98}\nCounts: [('a', 3), ('n', 2)]\n{'backend': ['Python']}`,
+    tips: ['Never mutate a dict’s size while iterating directly over it — iterate over `list(d.keys())`.', 'Lookup, insert, and delete are O(1) average time.']
+  },
+  l3_5: {
+    module: 'm3', level: 'Beginner', time: '5 min',
+    title: 'Sets & Frozensets',
+    summary: 'Deduplicate data and perform ultra-fast O(1) membership checks and mathematical set algebra.',
+    sections: [
+      { h: 'Set Algebra', p: 'Sets store unique, hashable items with no guaranteed order. `|` union, `&` intersection, `-` difference, `^` symmetric difference. `frozenset` is the immutable, hashable cousin.' }
+    ],
+    code: `a = {1, 2, 3, 4}
+b = {3, 4, 5, 6}
+print("Union:", a | b)
+print("Intersection:", a & b)
+print("Difference:", a - b)
+print("Sym Diff:", a ^ b)
+
+# Fast deduplication
+unique = list(dict.fromkeys([3, 1, 2, 1, 3]))  # preserves order!
+print("Ordered unique:", unique)`,
+    output: `Union: {1, 2, 3, 4, 5, 6}\nIntersection: {3, 4}\nDifference: {1, 2}\nSym Diff: {1, 2, 5, 6}\nOrdered unique: [3, 1, 2]`,
+    tips: ['`{}` creates an empty dict, NOT an empty set — always use `set()`.', 'Checking `x in my_set` is O(1) vs O(n) for a list!']
+  },
+
+  // ---- MODULE 4 ----
+  l4_1: {
+    module: 'm4', level: 'Intermediate', time: '6 min',
+    title: 'Functions, Parameters & the Mutable Default Trap',
+    summary: 'Design clean APIs with default, positional-only (/), and keyword-only (*) arguments.',
+    sections: [
+      { h: 'The Mutable Default Argument Trap', p: 'Default argument values are evaluated ONCE at function definition time, not on each call. Using `def add(x, items=[]):` causes every call to share the SAME list! Always default to `None`.' }
+    ],
+    code: `# SAFE pattern
+def add_item(item, bucket=None):
+    if bucket is None:
+        bucket = []
+    bucket.append(item)
+    return bucket
+
+# / = positional-only, * = keyword-only
+def power(base, /, exp=2, *, mod=None):
+    res = base ** exp
+    return res % mod if mod else res
+
+print(add_item("a"), add_item("b"))
+print(power(3, 4, mod=10))`,
+    output: `['a'] ['b']\n1`,
+    tips: ['Functions without a `return` statement implicitly return `None`.', 'Write clear docstrings right under `def` so `help(fn)` works automatically.']
+  },
+  l4_2: {
+    module: 'm4', level: 'Intermediate', time: '5 min',
+    title: '*args & **kwargs (Packing & Unpacking)',
+    summary: 'Write flexible functions that accept arbitrary positional and keyword arguments and forward them cleanly.',
+    sections: [
+      { h: 'Parameter Order Rule', p: 'Standard order: `(pos_args, *args, kw_only=default, **kwargs)`. Inside the function, `args` is a tuple and `kwargs` is a dict.' }
+    ],
+    code: `def log_event(level, *messages, **meta):
+    body = " ".join(messages)
+    tags = ", ".join(f"{k}={v}" for k, v in meta.items())
+    print(f"[{level}] {body} ({tags})")
+
+log_event("INFO", "User", "logged in", user_id=42, region="ap-south")
+
+# Unpacking into a function call
+opts = {"user_id": 7, "region": "us-east"}
+log_event("WARN", "High latency", **opts)`,
+    output: `[INFO] User logged in (user_id=42, region=ap-south)\n[WARN] High latency (user_id=7, region=us-east)`,
+    tips: ['The names `args` and `kwargs` are conventions — only the `*` and `**` symbols matter.']
+  },
+  l4_3: {
+    module: 'm4', level: 'Intermediate', time: '7 min',
+    title: 'Scope (LEGB Rule) & Closures',
+    summary: 'Master how Python resolves variable names across Local, Enclosing, Global, and Built-in scopes.',
+    sections: [
+      { h: 'LEGB Lookup Order', p: 'Python searches Local → Enclosing (outer function) → Global (module) → Built-in (`len`, `print`). Use `nonlocal` to mutate an enclosing variable and `global` for module-level variables.' },
+      { h: 'Closures', p: 'A closure is an inner function that remembers variables from its enclosing scope even after the outer function has finished returning — the foundation of decorators!' }
+    ],
+    code: `def make_multiplier(factor):
+    def multiply(n):
+        return n * factor  # captures factor!
+    return multiply
+
+double = make_multiplier(2)
+triple = make_multiplier(3)
+print(double(7), triple(7))
+
+def make_counter():
+    count = 0
+    def inc():
+        nonlocal count
+        count += 1
+        return count
+    return inc
+
+c = make_counter()
+print(c(), c(), c())`,
+    output: `14 21\n1 2 3`,
+    tips: ['Late-binding trap in loops: `[lambda: i for i in range(3)]` all return 2! Fix with default arg: `[lambda i=i: i for i in range(3)]`.']
+  },
+  l4_4: {
+    module: 'm4', level: 'Intermediate', time: '5 min',
+    title: 'Lambda, map, filter, reduce & Higher-Order Functions',
+    summary: 'Write concise functional pipelines with first-class functions and key functions in sorting.',
+    sections: [
+      { h: 'When to Use Lambda', p: 'A `lambda` is a single-expression anonymous function. It shines as a short `key=` callback in `sorted()`, `min()`, or `max()`. For complex logic or transformations, comprehensions or named `def` functions are clearer.' }
+    ],
+    code: `from functools import reduce
+
+users = [("Ravi", 31), ("Ananya", 24), ("Kiran", 28)]
+by_age = sorted(users, key=lambda u: u[1])
+print("By age:", by_age)
+
+nums = [1, 2, 3, 4, 5]
+evens = list(filter(lambda x: x % 2 == 0, nums))
+doubled = list(map(lambda x: x * 2, evens))
+product = reduce(lambda a, b: a * b, nums)
+print(evens, doubled, product)`,
+    output: `By age: [('Ananya', 24), ('Kiran', 28), ('Ravi', 31)]\n[2, 4] [4, 8] 120`,
+    tips: ['`map()` and `filter()` return lazy iterators — wrap in `list()` only when you need all items at once.']
+  },
+  l4_5: {
+    module: 'm4', level: 'Intermediate', time: '6 min',
+    title: 'Recursion & Memoization (lru_cache)',
+    summary: 'Solve self-similar problems safely, avoid stack overflow, and speed up recursion with caching.',
+    sections: [
+      { h: 'Two Rules of Recursion', p: 'Every recursive function needs: (1) a base case that stops recursion, and (2) a recursive step that moves closer to the base case. Python defaults to a recursion limit of 1000 frames and does not optimize tail recursion.' }
+    ],
+    code: `from functools import lru_cache
+
+@lru_cache(maxsize=None)
+def fib(n):
+    if n < 2:
+        return n
+    return fib(n - 1) + fib(n - 2)
+
+print("fib(35) instant:", fib(35))
+print("Cache info:", fib.cache_info())`,
+    output: `fib(35) instant: 9227465\nCache info: CacheInfo(hits=33, misses=36, maxsize=None, currsize=36)`,
+    tips: ['For tree/graph traversal, recursion is natural; for deep linear chains, prefer iteration to avoid `RecursionError`.']
+  },
+
+  // ---- MODULE 5: COMPLETE OOPs ----
+  l5_1: {
+    module: 'm5', level: 'OOPs', time: '7 min',
+    title: 'Classes, Objects, __init__ & `self`',
+    summary: 'Build blueprints, create instances, distinguish class vs instance attributes, and understand `self`.',
+    sections: [
+      { h: 'What Is a Class?', p: 'A class is a blueprint bundling data (attributes) and behavior (methods). An object is a live instance created from that blueprint. `__init__` initializes a newly created instance (while `__new__` actually allocates it).' },
+      { h: 'Class vs Instance Attributes', p: 'Class attributes are shared by ALL instances; instance attributes (`self.x`) belong uniquely to each object. Mutating a mutable class attribute (like a list) affects every instance!' }
+    ],
+    code: `class BankAccount:
+    bank_name = "PyNational"  # Class attribute (shared)
+
+    def __init__(self, owner: str, balance: float = 0.0):
+        self.owner = owner        # Instance attribute
+        self.balance = balance
+
+    def deposit(self, amount: float):
+        if amount <= 0:
+            raise ValueError("Deposit must be positive")
+        self.balance += amount
+        return self.balance
+
+acc1 = BankAccount("Priya", 1000)
+acc2 = BankAccount("Rohan", 500)
+acc1.deposit(250)
+print(acc1.owner, acc1.balance, acc1.bank_name)
+print(acc2.owner, acc2.balance, BankAccount.bank_name)`,
+    output: `Priya 1250 PyNational\nRohan 500 PyNational`,
+    tips: ['`self` is NOT a keyword — it is the first parameter receiving the instance automatically when calling `acc1.deposit(250)`.', 'Never put mutable defaults like `transactions = []` directly on the class body.']
+  },
+  l5_2: {
+    module: 'm5', level: 'OOPs', time: '6 min',
+    title: 'Instance, @classmethod & @staticmethod',
+    summary: 'Choose the right method binding for instance behavior, alternate constructors, and class utilities.',
+    sections: [
+      { h: 'Three Method Types', p: '1) Instance method `(self)`: accesses/modifies instance state. 2) `@classmethod (cls)`: receives the class itself — ideal for factory/alternate constructors (`from_string`, `from_json`) that respect subclasses. 3) `@staticmethod ()`: receives neither `self` nor `cls` — pure helper logically grouped inside the class.' }
+    ],
+    code: `class Date:
+    def __init__(self, year, month, day):
+        self.year, self.month, self.day = year, month, day
+
+    @classmethod
+    def from_iso(cls, date_str):
+        y, m, d = map(int, date_str.split("-"))
+        return cls(y, m, d)  # Works for subclasses too!
+
+    @staticmethod
+    def is_leap(year):
+        return (year % 4 == 0 and year % 100 != 0) or (year % 400 == 0)
+
+d = Date.from_iso("2024-02-29")
+print(f"{d.day}/{d.month}/{d.year} | leap? {Date.is_leap(d.year)}")`,
+    output: `29/2/2024 | leap? True`,
+    tips: ['Always use `cls(...)` inside a `@classmethod`, never hardcode the parent class name, so inheritance works seamlessly.']
+  },
+  l5_3: {
+    module: 'm5', level: 'OOPs', time: '7 min',
+    title: 'Encapsulation, Name Mangling & @property',
+    summary: 'Protect object invariants with single/double underscores and Pythonic getter/setter properties.',
+    sections: [
+      { h: 'Access Conventions in Python', p: 'Python follows "we are all consenting adults": `attr` is public, `_attr` is internal/protected by convention, and `__attr` triggers name mangling (`_ClassName__attr`) to prevent accidental subclass collisions.' },
+      { h: 'Pythonic Getters & Setters', p: 'Expose attributes directly first! When you later need validation or computed values, wrap them with `@property` and `@attr.setter` without breaking caller code.' }
+    ],
+    code: `class Temperature:
+    def __init__(self, celsius: float):
+        self.celsius = celsius  # triggers setter validation!
+
+    @property
+    def celsius(self) -> float:
+        return self._celsius
+
+    @celsius.setter
+    def celsius(self, value: float):
+        if value < -273.15:
+            raise ValueError("Below absolute zero!")
+        self._celsius = value
+
+    @property
+    def fahrenheit(self) -> float:
+        return self._celsius * 9 / 5 + 32
+
+t = Temperature(25)
+print(f"{t.celsius}°C = {t.fahrenheit}°F")`,
+    output: `25°C = 77.0°F`,
+    tips: ['Name mangling (`__secret`) is NOT true security — it becomes `_ClassName__secret` and is meant to avoid naming clashes in subclasses.']
+  },
+  l5_4: {
+    module: 'm5', level: 'OOPs', time: '8 min',
+    title: 'Inheritance, super() & MRO (C3 Linearization)',
+    summary: 'Master single, multilevel, hierarchical, and multiple inheritance — plus the Diamond Problem.',
+    sections: [
+      { h: 'How `super()` Really Works', p: '`super()` does NOT just call "the parent class" — it calls the NEXT class in the instance’s Method Resolution Order (`cls.__mro__`). This is why cooperative multiple inheritance works cleanly without calling a shared base class twice.' },
+      { h: 'Types of Inheritance', p: 'Single (B→A), Multilevel (C→B→A), Hierarchical (B→A, C→A), Multiple (D→B,C), and Hybrid/Diamond (D→B,C→A). Inspect resolution order anytime with `Class.mro()`.' }
+    ],
+    code: `class Base:
+    def process(self):
+        return ["Base"]
+
+class Left(Base):
+    def process(self):
+        return ["Left"] + super().process()
+
+class Right(Base):
+    def process(self):
+        return ["Right"] + super().process()
+
+class Diamond(Left, Right):
+    def process(self):
+        return ["Diamond"] + super().process()
+
+print("MRO:", [c.__name__ for c in Diamond.mro()])
+print("Chain:", Diamond().process())`,
+    output: `MRO: ['Diamond', 'Left', 'Right', 'Base', 'object']\nChain: ['Diamond', 'Left', 'Right', 'Base']`,
+    tips: ['Try the OOPs Lab tab to visualize Diamond and Mixin MRO graphs interactively!', 'Every Python 3 class inherits from `object` automatically.']
+  },
+  l5_5: {
+    module: 'm5', level: 'OOPs', time: '6 min',
+    title: 'Polymorphism, Duck Typing & EAFP',
+    summary: 'Write flexible, decoupled code using method overriding, duck typing, and operator overloading.',
+    sections: [
+      { h: 'Duck Typing', p: '"If it walks like a duck and quacks like a duck, it’s a duck." Python cares about what an object can DO (its interface/methods), not its inheritance hierarchy.' },
+      { h: 'EAFP vs LBYL', p: 'Python favors EAFP (Easier to Ask for Forgiveness than Permission — `try/except`) over LBYL (Look Before You Leap — lots of `isinstance`/`if` checks).' }
+    ],
+    code: `class EmailNotifier:
+    def send(self, msg): return f"Email: {msg}"
+
+class SMSNotifier:
+    def send(self, msg): return f"SMS: {msg}"
+
+class SlackNotifier:
+    def send(self, msg): return f"Slack: {msg}"
+
+def alert_all(notifiers, msg):
+    return [n.send(msg) for n in notifiers]  # Polymorphic call!
+
+results = alert_all([EmailNotifier(), SMSNotifier(), SlackNotifier()], "Deploy OK")
+for r in results:
+    print(r)`,
+    output: `Email: Deploy OK\nSMS: Deploy OK\nSlack: Deploy OK`,
+    tips: ['Use `isinstance(x, cls)` only when necessary; prefer shared protocols or duck typing for maximum extensibility.']
+  },
+  l5_6: {
+    module: 'm5', level: 'OOPs', time: '7 min',
+    title: 'Abstraction: ABC & typing.Protocol',
+    summary: 'Define strict contracts with Abstract Base Classes (ABC) and structural interfaces with Protocol.',
+    sections: [
+      { h: 'Nominal vs Structural Abstraction', p: 'Use `abc.ABC` + `@abstractmethod` when subclasses must explicitly inherit and implement required methods (cannot instantiate incomplete subclasses). Use `typing.Protocol` for static duck-typing without requiring inheritance.' }
+    ],
+    code: `from abc import ABC, abstractmethod
+import math
+
+class Shape(ABC):
+    @abstractmethod
+    def area(self) -> float:
+        pass
+
+class Circle(Shape):
+    def __init__(self, r: float):
+        self.r = r
+    def area(self) -> float:
+        return math.pi * self.r ** 2
+
+c = Circle(3)
+print(f"Circle area: {c.area():.2f}")
+# Shape() would raise TypeError: Can't instantiate abstract class Shape`,
+    output: `Circle area: 28.27`,
+    tips: ['An ABC can include concrete helper methods alongside abstract methods (Template Method pattern).']
+  },
+  l5_7: {
+    module: 'm5', level: 'OOPs', time: '8 min',
+    title: 'Magic (Dunder) Methods & Operator Overloading',
+    summary: 'Make custom classes behave like native Python objects with __repr__, __add__, __len__, __eq__, and more.',
+    sections: [
+      { h: 'The Python Data Model', p: 'Built-in syntax delegates directly to dunder methods: `len(x)` → `x.__len__()`, `a + b` → `a.__add__(b)`, `print(x)` → `x.__str__()` (falling back to `__repr__`).' }
+    ],
+    code: `class Vector:
+    def __init__(self, x, y):
+        self.x, self.y = x, y
+
+    def __repr__(self):
+        return f"Vector({self.x}, {self.y})"
+
+    def __add__(self, other):
+        return Vector(self.x + other.x, self.y + other.y)
+
+    def __eq__(self, other):
+        if not isinstance(other, Vector):
+            return NotImplemented
+        return (self.x, self.y) == (other.x, other.y)
+
+    def __abs__(self):
+        return (self.x ** 2 + self.y ** 2) ** 0.5
+
+v1, v2 = Vector(3, 4), Vector(1, 2)
+print("Sum:", v1 + v2, "| |v1|:", abs(v1), "| eq:", v1 == Vector(3, 4))`,
+    output: `Sum: Vector(4, 6) | |v1|: 5.0 | eq: True`,
+    tips: ['Always implement `__repr__` cleanly so debugging logs are crystal clear.', 'If you define `__eq__` without `__hash__`, Python sets `__hash__ = None` (making the object unhashable).']
+  },
+  l5_8: {
+    module: 'm5', level: 'OOPs', time: '7 min',
+    title: 'Dataclasses, __slots__ & Composition vs Inheritance',
+    summary: 'Eliminate boilerplate with @dataclass, cut memory usage with __slots__, and apply SOLID principles.',
+    sections: [
+      { h: 'Composition Over Inheritance', p: 'Prefer "has-a" (composition) over deep "is-a" (inheritance) trees. It keeps classes small, testable, and easy to swap without fragile base-class bugs.' },
+      { h: '@dataclass & __slots__', p: '`@dataclass` auto-generates `__init__`, `__repr__`, and `__eq__`. Adding `slots=True` (Python 3.10+) skips per-instance `__dict__`, slashing RAM usage and speeding up attribute access.' }
+    ],
+    code: `from dataclasses import dataclass, field
+
+@dataclass(frozen=True, slots=True)
+class Point:
+    x: float
+    y: float
+    tags: tuple[str, ...] = field(default_factory=tuple)
+
+p = Point(3.0, 4.0, ("origin-near",))
+print(p)
+# p.x = 10  -> FrozenInstanceError (immutable & hashable!)`,
+    output: `Point(x=3.0, y=4.0, tags=('origin-near',))`,
+    tips: ['For mutable defaults in a dataclass (like `list`), always use `field(default_factory=list)`.', 'SOLID in Python: Single Responsibility, Open/Closed, Liskov Substitution, Interface Segregation, Dependency Inversion.']
+  },
+
+  // ---- MODULE 6 ----
+  l6_1: {
+    module: 'm6', level: 'Intermediate', time: '5 min',
+    title: 'Modules, Packages & __name__ == "__main__"',
+    summary: 'Structure multi-file projects cleanly, understand import caching, and avoid circular imports.',
+    sections: [
+      { h: 'How Imports Work', p: 'Python searches `sys.modules` (cache) first, then built-ins, then `sys.path`. When run directly, a module’s `__name__` is `"__main__"`; when imported, it is its module name.' }
+    ],
+    code: `# my_pkg/math_utils.py
+def square(n):
+    return n * n
+
+if __name__ == "__main__":
+    # Runs ONLY when executed directly, NOT when imported
+    print("Self-test:", square(5))`,
+    output: `Self-test: 25`,
+    tips: ['Avoid `from module import *` — it pollutes namespaces and breaks static analysis.', 'Fix circular imports by extracting shared code into a third module or using local imports.']
+  },
+  l6_2: {
+    module: 'm6', level: 'Intermediate', time: '7 min',
+    title: 'Exception Handling & Custom Exceptions',
+    summary: 'Handle errors gracefully with try/except/else/finally, exception chaining, and ExceptionGroup.',
+    sections: [
+      { h: 'The Full 4-Part Structure', p: '`try` runs risky code. `except` catches specific errors. `else` runs ONLY if no exception occurred. `finally` ALWAYS runs (cleanup!). Always catch the narrowest exception type possible.' }
+    ],
+    code: `class InsufficientFundsError(Exception):
+    def __init__(self, balance, amount):
+        super().__init__(f"Need {amount}, have {balance}")
+        self.balance = balance
+        self.amount = amount
+
+def withdraw(balance, amount):
+    if amount > balance:
+        raise InsufficientFundsError(balance, amount)
+    return balance - amount
+
+try:
+    new_bal = withdraw(100, 250)
+except InsufficientFundsError as e:
+    print(f"Caught: {e}")
+else:
+    print(f"Remaining: {new_bal}")
+finally:
+    print("Transaction logged.")`,
+    output: `Caught: Need 250, have 100\nTransaction logged.`,
+    tips: ['Never write bare `except:` — it swallows `KeyboardInterrupt` and `SystemExit`!', 'Use `raise NewError("msg") from original` to preserve the root-cause traceback.']
+  },
+  l6_3: {
+    module: 'm6', level: 'Intermediate', time: '5 min',
+    title: 'Virtual Environments & Modern Packaging',
+    summary: 'Isolate project dependencies using venv, pip, pyproject.toml, and fast tools like uv.',
+    sections: [
+      { h: 'Why Virtual Environments?', p: 'Different projects require different library versions. A virtual environment gives each project an isolated Python interpreter and site-packages directory so dependencies never clash.' }
+    ],
+    code: `# Terminal commands (standard venv workflow)
+# python -m venv .venv
+# source .venv/bin/activate   # Windows: .venv\\Scripts\\activate
+# pip install requests pytest
+# pip freeze > requirements.txt
+
+# Modern single-config standard: pyproject.toml
+# [project]
+# name = "my-app"
+# requires-python = ">=3.11"
+# dependencies = ["httpx>=0.27"]`,
+    output: `(Simulated terminal reference — run in your local shell)`,
+    tips: ['Never commit `.venv/` to Git — commit `pyproject.toml` or `requirements.txt` instead.', 'Modern stack: `uv` for ultra-fast env/package management + `ruff` for linting & formatting.']
+  },
+
+  // ---- MODULE 7 ----
+  l7_1: {
+    module: 'm7', level: 'Intermediate', time: '6 min',
+    title: 'File I/O, pathlib & Context Managers',
+    summary: 'Read/write files safely with `with`, use modern object-oriented paths, and write custom context managers.',
+    sections: [
+      { h: 'Always Use `with` + `encoding="utf-8"`', p: 'Context managers guarantee files close cleanly even when exceptions happen. Prefer `pathlib.Path` over legacy `os.path` string manipulation.' }
+    ],
+    code: `from pathlib import Path
+from contextlib import contextmanager
+import time
+
+@contextmanager
+def timer(label):
+    start = time.perf_counter()
+    try:
+        yield
+    finally:
+        elapsed = (time.perf_counter() - start) * 1000
+        print(f"{label}: {elapsed:.2f} ms")
+
+with timer("Sum 100k"):
+    total = sum(range(100_000))
+print("Total:", total)`,
+    output: `Sum 100k: 1.42 ms\nTotal: 4999950000`,
+    tips: ['For huge files, iterate line by line (`for line in f:`) instead of calling `f.read()` into RAM.']
+  },
+  l7_2: {
+    module: 'm7', level: 'Intermediate', time: '6 min',
+    title: 'JSON, CSV, Pickle & SQLite3',
+    summary: 'Serialize structured data across JSON, CSV, and built-in embedded SQLite databases.',
+    sections: [
+      { h: 'Security Note on Pickle', p: 'JSON is safe, human-readable, and language-agnostic. `pickle` can serialize arbitrary Python objects, but NEVER unpickle untrusted data — it can execute arbitrary code!' }
+    ],
+    code: `import json, sqlite3
+
+data = {"name": "PyMastery", "modules": 10, "oops": True}
+raw = json.dumps(data, indent=2)
+print("JSON:", raw)
+
+# In-memory SQLite (zero setup, built into Python!)
+with sqlite3.connect(":memory:") as conn:
+    conn.execute("CREATE TABLE users (id INTEGER, name TEXT)")
+    conn.execute("INSERT INTO users VALUES (?, ?)", (1, "Aarav"))  # parameterized!
+    row = conn.execute("SELECT * FROM users").fetchone()
+    print("SQLite row:", row)`,
+    output: `JSON: {\n  "name": "PyMastery",\n  "modules": 10,\n  "oops": true\n}\nSQLite row: (1, 'Aarav')`,
+    tips: ['ALWAYS use parameterized SQL queries (`?`), never f-strings, to prevent SQL injection!']
+  },
+  l7_3: {
+    module: 'm7', level: 'Intermediate', time: '6 min',
+    title: 'Regular Expressions (re module)',
+    summary: 'Extract, validate, and transform text with compiled patterns, groups, and lookarounds.',
+    sections: [
+      { h: 'Raw Strings & Pre-compilation', p: 'Always prefix regex patterns with `r""` so backslashes (`\\d`, `\\w`, `\\b`) are passed directly to the regex engine rather than interpreted by Python strings.' }
+    ],
+    code: `import re
+
+pattern = re.compile(r"(?P<user>[\\w.]+)@(?P<domain>[\\w-]+\\.[a-z]{2,})")
+text = "Contact: hello@pymastery.dev or support@example.org"
+
+for m in pattern.finditer(text):
+    print(f"user={m.group('user')}, domain={m.group('domain')}")
+
+masked = pattern.sub(r"***@\\g<domain>", text)
+print("Masked:", masked)`,
+    output: `user=hello, domain=pymastery.dev\nuser=support, domain=example.org\nMasked: Contact: ***@pymastery.dev or ***@example.org`,
+    tips: ['`re.match()` checks only the START of the string; `re.search()` scans the entire string.', 'Use non-capturing groups `(?:...)` when you only need grouping without extracting.']
+  },
+
+  // ---- MODULE 8 ----
+  l8_1: {
+    module: 'm8', level: 'Advanced', time: '6 min',
+    title: 'Iterators & the Iterator Protocol',
+    summary: 'Build custom lazy iterables with __iter__ and __next__ and understand StopIteration.',
+    sections: [
+      { h: 'Iterable vs Iterator', p: 'An **iterable** implements `__iter__()` returning an iterator. An **iterator** implements both `__iter__()` (returning `self`) and `__next__()` (returning the next value or raising `StopIteration`). Every iterator is an iterable, and is exhausted after one pass.' }
+    ],
+    code: `class Countdown:
+    def __init__(self, start):
+        self.cur = start
+
+    def __iter__(self):
+        return self
+
+    def __next__(self):
+        if self.cur <= 0:
+            raise StopIteration
+        val = self.cur
+        self.cur -= 1
+        return val
+
+print(list(Countdown(4)))`,
+    output: `[4, 3, 2, 1]`,
+    tips: ['For-loops automatically call `iter(obj)`, loop on `next(it)`, and stop silently when `StopIteration` is raised.']
+  },
+  l8_2: {
+    module: 'm8', level: 'Advanced', time: '7 min',
+    title: 'Generators, yield & itertools',
+    summary: 'Stream massive datasets using constant O(1) memory with generator functions, expressions, and itertools.',
+    sections: [
+      { h: 'Why Generators Scale', p: 'A function containing `yield` returns a generator object that pauses execution and saves its stack frame between `next()` calls. Unlike a list, a generator produces one item at a time on demand!' }
+    ],
+    code: `from itertools import islice
+
+def fibonacci():
+    a, b = 0, 1
+    while True:
+        yield a
+        a, b = b, a + b
+
+# Infinite sequence, finite memory!
+first_8 = list(islice(fibonacci(), 8))
+print("Fibonacci:", first_8)
+
+# Generator expression (uses parentheses)
+sq_sum = sum(x * x for x in range(1000))
+print("Sum of squares:", sq_sum)`,
+    output: `Fibonacci: [0, 1, 1, 2, 3, 5, 8, 13]\nSum of squares: 332833500`,
+    tips: ['Use `yield from sub_gen` to cleanly delegate yielding to a nested generator.', 'Explore `itertools`: `chain`, `groupby`, `product`, `permutations`, `combinations`, `batched` (3.12+).']
+  },
+  l8_3: {
+    module: 'm8', level: 'Advanced', time: '8 min',
+    title: 'Decorators Deep Dive & functools.wraps',
+    summary: 'Wrap functions and classes cleanly to add logging, caching, retries, auth, and timing.',
+    sections: [
+      { h: 'How `@decorator` Works', p: 'Writing `@my_dec` above `def foo():` is pure syntactic sugar for `foo = my_dec(foo)`. Always decorate the inner wrapper with `@functools.wraps(func)` to preserve `__name__`, `__doc__`, and type annotations.' }
+    ],
+    code: `from functools import wraps
+
+def repeat(times=2):
+    def decorator(func):
+        @wraps(func)
+        def wrapper(*args, **kwargs):
+            last = None
+            for _ in range(times):
+                last = func(*args, **kwargs)
+            return last
+        return wrapper
+    return decorator
+
+@repeat(times=3)
+def say_hi(name):
+    print(f"Hi, {name}!")
+
+say_hi("Pro")
+print("Function name preserved:", say_hi.__name__)`,
+    output: `Hi, Pro!\nHi, Pro!\nHi, Pro!\nFunction name preserved: say_hi`,
+    tips: ['When stacking decorators, `@A` on top of `@B` executes as `A(B(func))` — bottom wraps first, top runs first.']
+  },
+
+  // ---- MODULE 9 ----
+  l9_1: {
+    module: 'm9', level: 'Pro', time: '7 min',
+    title: 'Type Hinting, Generics & Static Analysis',
+    summary: 'Scale large codebases safely using modern union syntax (|), TypedDict, Generic, and mypy/pyright.',
+    sections: [
+      { h: 'Runtime vs Static', p: 'Python type hints do NOT enforce types at runtime (except with tools like Pydantic). Instead, they power IDE autocomplete, catch bugs before deploy via `mypy`/`pyright`, and serve as verified documentation.' }
+    ],
+    code: `from typing import TypeVar, TypedDict
+
+T = TypeVar("T")
+
+class UserDict(TypedDict):
+    id: int
+    name: str
+
+def first_or_none(items: list[T]) -> T | None:
+    return items[0] if items else None
+
+print(first_or_none([10, 20, 30]))
+print(first_or_none([]))
+u: UserDict = {"id": 1, "name": "Dev"}
+print(u)`,
+    output: `10\nNone\n{'id': 1, 'name': 'Dev'}`,
+    tips: ['Python 3.10+ lets you write `list[int]`, `dict[str, float]`, and `int | None` directly without importing `List`, `Dict`, `Optional`.']
+  },
+  l9_2: {
+    module: 'm9', level: 'Pro', time: '7 min',
+    title: 'GIL, Threading vs Multiprocessing',
+    summary: 'Pick the right concurrency model for I/O-bound vs CPU-bound workloads.',
+    sections: [
+      { h: 'Understanding the GIL', p: 'Standard CPython uses a Global Interpreter Lock (GIL) allowing only one thread to execute Python bytecode at a time. (Python 3.13 adds experimental free-threaded builds.) Use **threading / asyncio** for I/O-bound work (network, disk), and **multiprocessing** for CPU-bound work (math, image processing).' }
+    ],
+    code: `from concurrent.futures import ThreadPoolExecutor
+
+def fetch_square(n):
+    return n * n
+
+with ThreadPoolExecutor(max_workers=4) as pool:
+    results = list(pool.map(fetch_square, [2, 3, 4, 5]))
+
+print("Parallel results:", results)`,
+    output: `Parallel results: [4, 9, 16, 25]`,
+    tips: ['`concurrent.futures` gives one clean API for both `ThreadPoolExecutor` and `ProcessPoolExecutor`.']
+  },
+  l9_3: {
+    module: 'm9', level: 'Pro', time: '8 min',
+    title: 'Asyncio: async, await & TaskGroup',
+    summary: 'Handle thousands of concurrent I/O operations on a single thread using cooperative multitasking.',
+    sections: [
+      { h: 'Cooperative Concurrency', p: 'An `async def` function returns a coroutine object. When it hits `await`, it voluntarily yields control to the event loop so other tasks can run while waiting on network/timers. Never call blocking calls like `time.sleep()` inside `async def`!' }
+    ],
+    code: `import asyncio
+
+async def fetch_api(name, delay):
+    await asyncio.sleep(delay)
+    return f"{name}: OK"
+
+async def main():
+    # Runs concurrently (~0.2s total, not 0.5s!)
+    results = await asyncio.gather(
+        fetch_api("users", 0.2),
+        fetch_api("orders", 0.2),
+        fetch_api("stats", 0.1),
+    )
+    print(results)
+
+asyncio.run(main())`,
+    output: `['users: OK', 'orders: OK', 'stats: OK']`,
+    tips: ['Prefer `async with asyncio.TaskGroup()` (Python 3.11+) for structured concurrency with clean cancellation.']
+  },
+
+  // ---- MODULE 10 ----
+  l10_1: {
+    module: 'm10', level: 'Pro', time: '8 min',
+    title: 'Internals: Memory, GC, Descriptors & Metaclasses',
+    summary: 'Go under the hood of CPython: reference counting, cyclic garbage collection, descriptors, and metaclasses.',
+    sections: [
+      { h: 'Memory Management', p: 'CPython primarily uses **reference counting**: when an object’s refcount hits 0, it is freed immediately. A generational **cyclic garbage collector** (`gc` module) catches reference cycles (e.g., A → B → A).' },
+      { h: 'Descriptors & Metaclasses', p: 'Descriptors (`__get__`, `__set__`, `__delete__`) power `@property`, `@staticmethod`, `@classmethod`, and ORM fields. Metaclasses (`class Meta(type)`) are "classes of classes" used by frameworks like Django, Pydantic, and SQLAlchemy.' }
+    ],
+    code: `import sys
+
+x = []
+print("Refcount of x:", sys.getrefcount(x))  # +1 for argument ref
+
+class RegistryMeta(type):
+    registry = {}
+    def __new__(mcs, name, bases, ns):
+        cls = super().__new__(mcs, name, bases, ns)
+        if name != "Plugin":
+            mcs.registry[name] = cls
+        return cls
+
+class Plugin(metaclass=RegistryMeta): pass
+class AudioPlugin(Plugin): pass
+class VideoPlugin(Plugin): pass
+
+print("Registered plugins:", list(RegistryMeta.registry.keys()))`,
+    output: `Refcount of x: 2\nRegistered plugins: ['AudioPlugin', 'VideoPlugin']`,
+    tips: ['In Python 3.6+, prefer `__init_subclass__` over metaclasses whenever possible — it’s far simpler and composes cleanly.']
+  },
+  l10_2: {
+    module: 'm10', level: 'Pro', time: '6 min',
+    title: 'Testing with pytest, Logging & Debugging',
+    summary: 'Write reliable automated tests with fixtures and parametrize, replace print() with logging, and use breakpoint().',
+    sections: [
+      { h: 'Pro Verification Habits', p: 'Use `pytest` with `@pytest.mark.parametrize` to test edge cases concisely, `unittest.mock.patch` for external APIs, structured `logging` instead of `print()`, and built-in `breakpoint()` to drop into `pdb`.' }
+    ],
+    code: `import logging
+
+logging.basicConfig(level=logging.INFO, format="%(levelname)s | %(message)s")
+log = logging.getLogger("app")
+
+def divide(a, b):
+    if b == 0:
+        log.warning("Division by zero attempted")
+        raise ValueError("Cannot divide by zero")
+    return a / b
+
+# pytest style test function:
+def test_divide():
+    assert divide(10, 2) == 5.0
+
+test_divide()
+log.info("All assertions passed!")`,
+    output: `INFO | All assertions passed!`,
+    tips: ['Never leave `print()` debugging in production code — use `logging.debug()`, `info()`, `warning()`, `error()`.']
+  },
+  l10_3: {
+    module: 'm10', level: 'Pro', time: '7 min',
+    title: 'Performance, Big-O & Design Patterns',
+    summary: 'Measure before optimizing using timeit/cProfile and implement classic design patterns Pythonically.',
+    sections: [
+      { h: 'Pythonic Design Patterns', p: 'Because functions are first-class objects in Python, patterns like **Strategy** often become a simple dict mapping keys to functions — no verbose Java-style boilerplate classes needed!' }
+    ],
+    code: `# Pythonic Strategy Pattern (zero boilerplate!)
+strategies = {
+    "standard": lambda price: price,
+    "vip": lambda price: price * 0.85,
+    "student": lambda price: price * 0.80,
+}
+
+def checkout(price, tier="standard"):
+    return strategies[tier](price)
+
+print("VIP:", checkout(1000, "vip"))
+print("Student:", checkout(1000, "student"))`,
+    output: `VIP: 850.0\nStudent: 800.0`,
+    tips: ['Biggest speed wins in Python: pick the right data structure (set/dict O(1) vs list O(n)), use built-ins in C (`sum`, `any`, `all`), and profile with `cProfile`.']
+  },
+  l10_4: {
+    module: 'm10', level: 'Pro', time: '6 min',
+    title: 'Standard Library Gems & Pro Roadmap',
+    summary: 'Leverage Python’s "batteries included" standard library and pick your next specialization.',
+    sections: [
+      { h: 'Must-Know Stdlib Modules', p: '`collections`, `itertools`, `functools`, `dataclasses`, `enum`, `pathlib`, `datetime`/`zoneinfo`, `argparse`, `json`, `sqlite3`, `re`, `logging`, `asyncio`, `concurrent.futures`, `typing`.' },
+      { h: 'Where to Go Next', p: 'Web APIs: FastAPI / Django. Data & AI: NumPy, Pandas, Polars, PyTorch, scikit-learn. Automation & CLI: Typer, Playwright, Scrapy. Distributed systems: Celery, Redis, Docker.' }
+    ],
+    code: `from enum import Enum
+from datetime import datetime, timezone
+
+class Role(Enum):
+    GUEST = 1
+    MEMBER = 2
+    ADMIN = 3
+
+now = datetime.now(timezone.utc)
+print(Role.ADMIN.name, Role.ADMIN.value)
+print("UTC:", now.strftime("%Y-%m-%d %H:%M"))`,
+    output: `ADMIN 3\nUTC: 2026-12-23 17:00`,
+    tips: ['Master the standard library before reaching for heavy third-party dependencies.']
+  }
+};
+
+const ALL_LESSON_IDS = MODULES.flatMap(m => m.lessons);
+
+// ==================== OOPs LAB DATA ====================
+const PILLARS = [
+  {
+    id: 'encap', title: 'Encapsulation', icon: 'lock', color: 'violet',
+    tagline: 'Bundle data + methods & protect state',
+    desc: 'Hides internal state behind a controlled interface. Python uses `_protected` (convention), `__private` (name mangling), and `@property` for validation.',
+    code: `class Wallet:
+    def __init__(self, balance=0):
+        self._balance = balance
+
+    @property
+    def balance(self):
+        return self._balance
+
+    def spend(self, amount):
+        if amount > self._balance:
+            raise ValueError("Insufficient balance")
+        self._balance -= amount`
+  },
+  {
+    id: 'inherit', title: 'Inheritance', icon: 'git-branch', color: 'blue',
+    tagline: 'Reuse & extend existing classes',
+    desc: 'A child class inherits attributes and methods from parent(s) and extends or overrides behavior using `super()` following the C3 MRO.',
+    code: `class Vehicle:
+    def start(self):
+        return "Engine started"
+
+class ElectricCar(Vehicle):
+    def start(self):
+        return f"{super().start()} silently (EV)"`
+  },
+  {
+    id: 'poly', title: 'Polymorphism', icon: 'shapes', color: 'emerald',
+    tagline: 'Same interface, different behavior',
+    desc: 'Different classes expose the same method name (via overriding or duck typing) so callers stay decoupled from concrete types.',
+    code: `class Dog:
+    def speak(self): return "Woof"
+
+class Cat:
+    def speak(self): return "Meow"
+
+for pet in [Dog(), Cat()]:
+    print(pet.speak())`
+  },
+  {
+    id: 'abstract', title: 'Abstraction', icon: 'eye-off', color: 'amber',
+    tagline: 'Expose what, hide how',
+    desc: 'Enforces clean contracts using `abc.ABC` + `@abstractmethod` (runtime check) or `typing.Protocol` (structural duck typing).',
+    code: `from abc import ABC, abstractmethod
+
+class Payment(ABC):
+    @abstractmethod
+    def pay(self, amount: float): ...
+
+class UPIPayment(Payment):
+    def pay(self, amount: float):
+        return f"Paid ₹{amount} via UPI"`
+  }
+];
+
+const MRO_PRESETS = {
+  diamond: {
+    name: 'Diamond Problem',
+    order: ['Diamond', 'Left', 'Right', 'Base', 'object'],
+    note: 'C3 Linearization guarantees `Base` is visited ONLY once — after both `Left` and `Right` have been checked. Python preserves left-to-right declaration order.',
+    svg: `<svg viewBox="0 0 320 220" class="w-full max-w-xs h-auto">
+      <line x1="160" y1="44" x2="80" y2="96" stroke="#64748b" stroke-width="2"/>
+      <line x1="160" y1="44" x2="240" y2="96" stroke="#64748b" stroke-width="2"/>
+      <line x1="80" y1="128" x2="160" y2="176" stroke="#64748b" stroke-width="2"/>
+      <line x1="240" y1="128" x2="160" y2="176" stroke="#64748b" stroke-width="2"/>
+      <rect x="115" y="16" width="90" height="30" rx="8" fill="#3776ab"/>
+      <text x="160" y="36" text-anchor="middle" fill="#fff" font-size="13" font-weight="600">4. Base</text>
+      <rect x="35" y="96" width="90" height="32" rx="8" fill="#7c3aed"/>
+      <text x="80" y="117" text-anchor="middle" fill="#fff" font-size="13" font-weight="600">2. Left</text>
+      <rect x="195" y="96" width="90" height="32" rx="8" fill="#0284c7"/>
+      <text x="240" y="117" text-anchor="middle" fill="#fff" font-size="13" font-weight="600">3. Right</text>
+      <rect x="110" y="176" width="100" height="32" rx="8" fill="#10b981"/>
+      <text x="160" y="197" text-anchor="middle" fill="#fff" font-size="13" font-weight="600">1. Diamond</text>
+    </svg>`
+  },
+  multilevel: {
+    name: 'Multilevel',
+    order: ['Puppy', 'Dog', 'Animal', 'object'],
+    note: 'Lookup walks strictly upward through each generation until `object`. Calling `super()` steps to the immediate parent.',
+    svg: `<svg viewBox="0 0 260 220" class="w-full max-w-[240px] h-auto">
+      <line x1="130" y1="48" x2="130" y2="90" stroke="#64748b" stroke-width="2"/>
+      <line x1="130" y1="124" x2="130" y2="168" stroke="#64748b" stroke-width="2"/>
+      <rect x="75" y="18" width="110" height="30" rx="8" fill="#3776ab"/>
+      <text x="130" y="38" text-anchor="middle" fill="#fff" font-size="13" font-weight="600">3. Animal</text>
+      <rect x="75" y="90" width="110" height="32" rx="8" fill="#7c3aed"/>
+      <text x="130" y="111" text-anchor="middle" fill="#fff" font-size="13" font-weight="600">2. Dog</text>
+      <rect x="75" y="168" width="110" height="32" rx="8" fill="#10b981"/>
+      <text x="130" y="189" text-anchor="middle" fill="#fff" font-size="13" font-weight="600">1. Puppy</text>
+    </svg>`
+  },
+  mixin: {
+    name: 'Mixin Pattern',
+    order: ['APIUser', 'JSONMixin', 'LogMixin', 'User', 'object'],
+    note: 'Mixins inject small, reusable behaviors ahead of the main base class without forcing deep inheritance hierarchies.',
+    svg: `<svg viewBox="0 0 340 200" class="w-full max-w-sm h-auto">
+      <line x1="65" y1="54" x2="170" y2="136" stroke="#64748b" stroke-width="2"/>
+      <line x1="170" y1="54" x2="170" y2="136" stroke="#64748b" stroke-width="2"/>
+      <line x1="275" y1="54" x2="170" y2="136" stroke="#64748b" stroke-width="2"/>
+      <rect x="18" y="22" width="94" height="32" rx="8" fill="#7c3aed"/>
+      <text x="65" y="43" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="600">2. JSONMixin</text>
+      <rect x="123" y="22" width="94" height="32" rx="8" fill="#0284c7"/>
+      <text x="170" y="43" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="600">3. LogMixin</text>
+      <rect x="228" y="22" width="94" height="32" rx="8" fill="#3776ab"/>
+      <text x="275" y="43" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="600">4. User</text>
+      <rect x="115" y="136" width="110" height="34" rx="8" fill="#10b981"/>
+      <text x="170" y="158" text-anchor="middle" fill="#fff" font-size="13" font-weight="600">1. APIUser</text>
+    </svg>`
+  }
+};
+
+const DUNDER_METHODS = [
+  { m: '__init__', cat: 'Lifecycle', trig: 'Obj()', desc: 'Initializes instance attributes after creation.' },
+  { m: '__new__', cat: 'Lifecycle', trig: 'Obj()', desc: 'Allocates and returns the raw instance (metaclasses / immutables).' },
+  { m: '__del__', cat: 'Lifecycle', trig: 'GC / refcount 0', desc: 'Finalizer called before object destruction.' },
+  { m: '__repr__', cat: 'Display', trig: 'repr(x)', desc: 'Unambiguous developer-facing string representation.' },
+  { m: '__str__', cat: 'Display', trig: 'str(x), print(x)', desc: 'Human-readable string (falls back to __repr__).' },
+  { m: '__eq__', cat: 'Compare', trig: 'a == b', desc: 'Equality comparison (disables __hash__ unless redefined).' },
+  { m: '__lt__', cat: 'Compare', trig: 'a < b, sort()', desc: 'Less-than ordering; pair with @functools.total_ordering.' },
+  { m: '__hash__', cat: 'Compare', trig: 'hash(x), dict key', desc: 'Returns integer hash; must stay consistent with __eq__.' },
+  { m: '__add__', cat: 'Numeric', trig: 'a + b', desc: 'Binary addition operator overloading.' },
+  { m: '__len__', cat: 'Container', trig: 'len(x), bool(x)', desc: 'Returns count of items in a container.' },
+  { m: '__getitem__', cat: 'Container', trig: 'x[k], slicing', desc: 'Supports indexing, slicing, and dict-style lookup.' },
+  { m: '__setitem__', cat: 'Container', trig: 'x[k] = v', desc: 'Supports item assignment.' },
+  { m: '__contains__', cat: 'Container', trig: 'item in x', desc: 'Custom membership test.' },
+  { m: '__iter__', cat: 'Iteration', trig: 'for i in x', desc: 'Returns an iterator object.' },
+  { m: '__next__', cat: 'Iteration', trig: 'next(it)', desc: 'Produces next item or raises StopIteration.' },
+  { m: '__call__', cat: 'Callable', trig: 'x(*args)', desc: 'Lets an instance be called like a function.' },
+  { m: '__enter__ / __exit__', cat: 'Context', trig: 'with x:', desc: 'Sets up and tears down resources safely.' },
+  { m: '__getattr__', cat: 'Attributes', trig: 'x.missing', desc: 'Fallback called ONLY when normal attribute lookup fails.' },
+  { m: '__slots__', cat: 'Memory', trig: 'class attr', desc: 'Restricts instance attrs & removes per-instance __dict__.' }
+];
+
+// ==================== QUIZZES & CHALLENGES ====================
+const QUIZZES = [
+  { id:'q1', topic:'Basics', q:'Which operator checks whether two variables reference the EXACT same object in memory?', opts:['==','is','in','equals()'], ans:1, exp:'`is` compares object identity (`id(a) == id(b)`), whereas `==` compares value equality.' },
+  { id:'q2', topic:'Basics', q:'What does `type(7 // 2)` return in Python 3?', opts:['<class \'float\'>','<class \'int\'>','<class \'complex\'>','TypeError'], ans:1, exp:'`//` is floor division; for two ints, it returns an `int` (3).' },
+  { id:'q3', topic:'Data Structures', q:'How do you create an EMPTY set in Python?', opts:['{}','[]','set()','()'], ans:2, exp:'`{}` creates an empty dictionary. Always use `set()` for an empty set.' },
+  { id:'q4', topic:'Data Structures', q:'What does `[1, 2, 3].sort()` return?', opts:['[1, 2, 3]','[3, 2, 1]','None','A new tuple'], ans:2, exp:'`.sort()` mutates the list in place and returns `None`. Use `sorted(xs)` for a new sorted list.' },
+  { id:'q5', topic:'Data Structures', q:'What is the average time complexity of checking `key in my_dict`?', opts:['O(1)','O(log n)','O(n)','O(n log n)'], ans:0, exp:'Python dictionaries are hash tables, providing O(1) average lookup time.' },
+  { id:'q6', topic:'Functions', q:'Why is `def f(x, items=[]):` considered a bug in Python?', opts:['Syntax error','Lists cannot be arguments','The same default list is shared across calls','It slows down recursion'], ans:2, exp:'Default arguments are evaluated once at function definition time, so mutations persist across calls.' },
+  { id:'q7', topic:'Functions', q:'What does the LEGB scope resolution order stand for?', opts:['Local, Enclosing, Global, Built-in','Loop, Eval, Global, Block','Local, External, Generic, Base','List, Enum, Generator, Bytes'], ans:0, exp:'Python searches Local → Enclosing → Global → Built-in scopes in that exact order.' },
+  { id:'q8', topic:'OOPs', q:'Which decorator receives the class (`cls`) instead of the instance (`self`)?', opts:['@staticmethod','@classmethod','@property','@abstractmethod'], ans:1, exp:'`@classmethod` receives `cls` as its first parameter — ideal for alternate/factory constructors.' },
+  { id:'q9', topic:'OOPs', q:'What does prefixing an attribute with double underscores (`__pin`) do inside class `Card`?', opts:['Makes it strictly unhackable','Triggers name mangling to `_Card__pin`','Makes it a global variable','Deletes it after __init__'], ans:1, exp:'Python mangles `__pin` to `_Card__pin` to prevent accidental attribute collisions in subclasses.' },
+  { id:'q10', topic:'OOPs', q:'In Python’s multiple inheritance, which algorithm computes `__mro__`?', opts:['Depth-First Search','Dijkstra','C3 Linearization','QuickSort'], ans:2, exp:'Python uses C3 Linearization to preserve local precedence order and monotonicity.' },
+  { id:'q11', topic:'OOPs', q:'What happens if you define `__eq__` on a class without defining `__hash__`?', opts:['Python auto-generates a faster hash','__hash__ is automatically set to None','Objects become immutable','Nothing changes'], ans:1, exp:'To preserve the invariant `a == b => hash(a) == hash(b)`, Python marks the class unhashable (`__hash__ = None`).' },
+  { id:'q12', topic:'OOPs', q:'What is the primary benefit of adding `slots=True` to a `@dataclass`?', opts:['Enables async methods','Prevents inheritance','Eliminates per-instance __dict__ to save RAM','Auto-saves to SQLite'], ans:2, exp:'`__slots__` stores attributes in fixed slots instead of a dynamic dict, reducing memory footprint.' },
+  { id:'q13', topic:'Advanced', q:'When does the `else:` block of a `for` loop execute?', opts:['When an exception occurs','Only if the loop finishes WITHOUT hitting break','Only if the loop is empty','On every iteration'], ans:1, exp:'`for...else` executes its `else` suite only when the loop terminates normally (no `break`).' },
+  { id:'q14', topic:'Advanced', q:'Why should you use `@functools.wraps(func)` inside a decorator?', opts:['Makes the function async','Preserves __name__, __doc__, and metadata','Prevents recursion','Caches return values'], ans:1, exp:'Without `@wraps`, the decorated function would report its name as `wrapper`.' },
+  { id:'q15', topic:'Pro', q:'Which concurrency approach is best for heavy CPU-bound math in standard CPython?', opts:['threading','asyncio','multiprocessing','global variables'], ans:2, exp:'Because of the GIL, CPU-bound Python bytecode needs separate processes (`multiprocessing`) for true multi-core parallelism.' },
+  { id:'q16', topic:'Pro', q:'Which built-in statement pauses a generator function and emits a value?', opts:['return','yield','await','emit'], ans:1, exp:'`yield` suspends the generator frame and sends a value to the caller while preserving local state.' }
+];
+
+const CHALLENGES = [
+  {
+    id:'c1', level:'Beginner', title:'Mutable Aliasing Trap',
+    code:`a = [1, 2, 3]\nb = a\nb.append(4)\nprint(a)`,
+    hint:'Does `b = a` copy the list or the reference?',
+    answer:`[1, 2, 3, 4]`,
+    why:'`b = a` makes both variables point to the exact same list object in memory.'
+  },
+  {
+    id:'c2', level:'Intermediate', title:'Mutable Default Argument',
+    code:`def add(x, lst=[]):\n    lst.append(x)\n    return lst\n\nprint(add(1))\nprint(add(2))`,
+    hint:'When is the default list `[]` created?',
+    answer:`[1]\n[1, 2]`,
+    why:'Default arguments are created once at function definition time. Both calls mutate the same list!'
+  },
+  {
+    id:'c3', level:'OOPs', title:'Cooperative Diamond super()',
+    code:`class A:\n    def hi(self): return "A"\nclass B(A):\n    def hi(self): return "B->" + super().hi()\nclass C(A):\n    def hi(self): return "C->" + super().hi()\nclass D(B, C):\n    pass\n\nprint(D().hi())`,
+    hint:'Follow D.mro(): [D, B, C, A, object].',
+    answer:`B->C->A`,
+    why:'Inside B, `super()` calls the next class in D’s MRO (`C`), NOT `A` directly!'
+  },
+  {
+    id:'c4', level:'Advanced', title:'Late Binding Closure in Loop',
+    code:`funcs = [lambda: i for i in range(3)]\nprint([f() for f in funcs])`,
+    hint:'When is `i` looked up — when the lambda is defined or called?',
+    answer:`[2, 2, 2]`,
+    why:'All three lambdas close over the same loop variable `i`, which is `2` after the loop ends. Fix: `lambda i=i: i`.'
+  }
+];
+
+// ==================== PLAYGROUND PRESETS ====================
+const PG_PRESETS = [
+  {
+    name: 'Basics & f-Strings',
+    code: `name = "Python Pro"
+lessons = 40
+completed = 12
+pct = round((completed / lessons) * 100, 1)
+
+print(f"Hello, {name}!")
+print(f"Progress: {completed}/{lessons} ({pct}%)")`
+  },
+  {
+    name: 'Lists & Loops',
+    code: `nums = [3, 6, 9, 12, 15]
+total = sum(nums)
+print("Numbers:", nums)
+print("Sum:", total, "| Max:", max(nums))
+
+for i in range(1, 5):
+    print(f"Square of {i} = {i ** 2}")`
+  },
+  {
+    name: 'OOPs Demo (Class)',
+    demoOutput: `Created Account(owner='Priya', balance=1000)\nDeposit 500 -> balance=1500\nWithdraw 200 -> balance=1300\nMRO: ['SavingsAccount', 'BankAccount', 'object']`,
+    code: `class BankAccount:
+    def __init__(self, owner, balance=0):
+        self.owner = owner
+        self.balance = balance
+    def deposit(self, amt):
+        self.balance += amt
+        return self.balance
+
+class SavingsAccount(BankAccount):
+    pass
+
+acc = SavingsAccount("Priya", 1000)
+print(f"Created Account(owner='{acc.owner}', balance={acc.balance})")
+print("Deposit 500 -> balance=", acc.deposit(500))`
+  },
+  {
+    name: 'Generators (Fibonacci)',
+    code: `def fib(limit):
+    a, b = 0, 1
+    for _ in range(limit):
+        yield a
+        a, b = b, a + b
+
+print("First 12 Fibonacci:", list(fib(12)))`
+  },
+  {
+    name: 'NumPy Matrix Math',
+    code: `import numpy as np
+
+A = np.array([[2, 1], [1, 3]])
+b = np.array([5, 10])
+x = np.linalg.solve(A, b)
+print("Matrix A:\n", A)
+print("Solution x to Ax = b:", x)
+print("Check A @ x:", A @ x)`
+  },
+  {
+    name: 'Pandas DataFrame',
+    code: `import pandas as pd
+
+df = pd.DataFrame({
+    "Topic": ["Basics", "Data Structures", "OOPs", "Async"],
+    "Lessons": [7, 5, 8, 3],
+    "Score": [92, 88, 95, 90]
+})
+print(df)
+print("\nAverage Score:", df["Score"].mean())`
+  },
+  {
+    name: 'Matplotlib Plot',
+    code: `import numpy as np
+import matplotlib.pyplot as plt
+
+x = np.linspace(0, 2 * np.pi, 200)
+plt.figure(figsize=(6.5, 3.6))
+plt.plot(x, np.sin(x), label="sin(x)", linewidth=2)
+plt.plot(x, np.cos(x), label="cos(x)", linewidth=2, linestyle="--")
+plt.title("Trigonometric Waves in Python")
+plt.xlabel("x (radians)")
+plt.ylabel("value")
+plt.legend()
+plt.grid(alpha=0.3)
+plt.show()`
+  }
+];
+
+// ==================== CHEAT SHEET CARDS ====================
+const CHEAT_CARDS = [
+  { title: 'Core Types & Literals', tag: 'Basics', code: `int: 42   float: 3.14   bool: True/False\nstr: "hi"  bytes: b"hi"  none: None\nlist: [1, 2]   tuple: (1, 2)\ndict: {"k": "v"}   set: {1, 2}` },
+  { title: 'Slicing & Comprehensions', tag: 'Structures', code: `xs[start:stop:step]   xs[::-1]  # reverse\n[x*x for x in range(5) if x % 2 == 0]\n{k: v for k, v in pairs}\n{x for x in items}              # set comp\n(x*x for x in range(5))         # generator` },
+  { title: 'OOPs Blueprint', tag: 'OOPs', code: `class Child(Parent):\n    def __init__(self, x):\n        super().__init__(x)\n    @property\n    def val(self): return self._x\n    @classmethod\n    def from_str(cls, s): return cls(int(s))` },
+  { title: 'Functions & Decorators', tag: 'Functions', code: `def f(a, /, b=2, *args, kw=3, **kwargs):\n    pass\n\ndef dec(fn):\n    @wraps(fn)\n    def wrap(*a, **k): return fn(*a, **k)\n    return wrap` },
+  { title: 'Exceptions & Context', tag: 'Safety', code: `try:\n    risky()\nexcept ValueError as e:\n    handle(e)\nelse:\n    ok()\nfinally:\n    cleanup()\n\nwith open("f.txt", encoding="utf-8") as f:\n    data = f.read()` },
+  { title: 'Typing & Async (Pro)', tag: 'Pro', code: `def fn(xs: list[int]) -> int | None:\n    return xs[0] if xs else None\n\nasync def main():\n    res = await asyncio.gather(t1(), t2())\nasyncio.run(main())` },
+  { title: 'String Methods', tag: 'Strings', code: `s.strip()  s.lower()  s.upper()  s.title()\ns.split(",")   ",".join(parts)\ns.replace("a", "b")   s.startswith("py")\ns.find("x")   s.isdigit()   f"{n:,.2f}"` },
+  { title: 'Essential Stdlib Imports', tag: 'Stdlib', code: `pathlib.Path    json / csv / sqlite3\ncollections: Counter, defaultdict, deque\nitertools: islice, chain, product\nfunctools: lru_cache, wraps, partial\ndataclasses: dataclass, field   abc.ABC` }
+];
+
+// ==================== STATE & PER-USER PROGRESS PERSISTENCE ====================
+const PREFS_KEY = 'pymastery_prefs_v1';
+const USER_PROG_PREFIX = 'pymastery_progress_';
+let state = {
+  tab: 'learn',
+  lessonId: 'l1_1',
+  completed: [],
+  bookmarks: [],
+  levelFilter: 'All',
+  searchQuery: '',
+  dark: false,
+  dailyMinutes: 30,
+  pillarId: 'encap',
+  mroKey: 'diamond',
+  quizTopic: 'All',
+  quizIdx: 0,
+  quizAnswers: {} // { qid: chosenIndex }
+};
+
+function getActiveUserId() {
+  try {
+    const raw = localStorage.getItem('pymastery_auth_v1');
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      return parsed.currentUserId || null;
+    }
+  } catch (_) {}
+  return null;
+}
+
+function getUserProgressRecord(userId) {
+  const empty = { lessonId: 'l1_1', completed: [], bookmarks: [], quizAnswers: {}, dailyMinutes: 30 };
+  if (!userId) return empty;
+  try {
+    const raw = localStorage.getItem(USER_PROG_PREFIX + userId);
+    if (raw) {
+      const p = JSON.parse(raw);
+      return {
+        lessonId: p.lessonId || 'l1_1',
+        completed: Array.isArray(p.completed) ? p.completed : [],
+        bookmarks: Array.isArray(p.bookmarks) ? p.bookmarks : [],
+        quizAnswers: (p.quizAnswers && typeof p.quizAnswers === 'object') ? p.quizAnswers : {},
+        dailyMinutes: Number(p.dailyMinutes) > 0 ? Number(p.dailyMinutes) : 30
+      };
+    }
+  } catch (_) {}
+  return empty;
+}
+
+function loadState() {
+  try {
+    const prefsRaw = localStorage.getItem(PREFS_KEY);
+    if (prefsRaw) {
+      const prefs = JSON.parse(prefsRaw);
+      state.dark = !!prefs.dark;
+    }
+  } catch (_) {}
+  const uid = getActiveUserId();
+  const prog = getUserProgressRecord(uid);
+  state.lessonId = LESSONS[prog.lessonId] ? prog.lessonId : 'l1_1';
+  state.completed = prog.completed;
+  state.bookmarks = prog.bookmarks;
+  state.quizAnswers = prog.quizAnswers;
+  state.dailyMinutes = prog.dailyMinutes;
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(PREFS_KEY, JSON.stringify({ dark: state.dark }));
+  } catch (_) {}
+  const uid = (typeof authState !== 'undefined' && authState.currentUserId) ? authState.currentUserId : getActiveUserId();
+  if (!uid) return;
+  try {
+    localStorage.setItem(USER_PROG_PREFIX + uid, JSON.stringify({
+      lessonId: state.lessonId,
+      completed: state.completed,
+      bookmarks: state.bookmarks,
+      quizAnswers: state.quizAnswers,
+      dailyMinutes: state.dailyMinutes,
+      updatedAt: new Date().toISOString()
+    }));
+    if (typeof pushProgressToSupabase === 'function') {
+      pushProgressToSupabase(uid, {
+        lessonId: state.lessonId,
+        completed: state.completed,
+        bookmarks: state.bookmarks,
+        quizAnswers: state.quizAnswers,
+        dailyMinutes: state.dailyMinutes
+      });
+    }
+  } catch (_) {}
+}
+
+function parseLessonMinutes(timeStr) {
+  const m = String(timeStr || '5').match(/(\d+)/);
+  return m ? Number(m[1]) : 5;
+}
+
+function calculateUserProgress(prog) {
+  const completed = Array.isArray(prog.completed) ? prog.completed : [];
+  const quizAnswers = prog.quizAnswers || {};
+  const total = ALL_LESSON_IDS.length;
+  const done = completed.filter(id => ALL_LESSON_IDS.includes(id)).length;
+  const lessonPct = total ? Math.round((done / total) * 100) : 0;
+
+  const quizTotal = QUIZZES.length;
+  const quizAnswered = QUIZZES.filter(q => quizAnswers[q.id] !== undefined).length;
+  const quizCorrect = QUIZZES.filter(q => quizAnswers[q.id] === q.ans).length;
+  const quizPct = quizTotal ? Math.round((quizCorrect / quizTotal) * 100) : 0;
+  const quizAccuracy = quizAnswered ? Math.round((quizCorrect / quizAnswered) * 100) : 0;
+
+  // Weighted Mastery Score: 70% Lesson Completion + 30% Quiz Score
+  const masteryScore = Math.round((lessonPct * 0.7) + (quizPct * 0.3));
+
+  const remainingMinutes = ALL_LESSON_IDS
+    .filter(id => !completed.includes(id))
+    .reduce((acc, id) => acc + parseLessonMinutes(LESSONS[id].time), 0);
+
+  const levels = ['Beginner', 'Intermediate', 'OOPs', 'Advanced', 'Pro'];
+  const byLevel = levels.map(lvl => {
+    const ids = ALL_LESSON_IDS.filter(id => LESSONS[id].level === lvl);
+    const lDone = ids.filter(id => completed.includes(id)).length;
+    return { level: lvl, done: lDone, total: ids.length, pct: ids.length ? Math.round((lDone / ids.length) * 100) : 0 };
+  });
+
+  const byModule = MODULES.map(m => {
+    const mDone = m.lessons.filter(id => completed.includes(id)).length;
+    return { id: m.id, title: m.title, done: mDone, total: m.lessons.length, pct: m.lessons.length ? Math.round((mDone / m.lessons.length) * 100) : 0 };
+  });
+
+  return { done, total, lessonPct, quizTotal, quizAnswered, quizCorrect, quizPct, quizAccuracy, masteryScore, remainingMinutes, byLevel, byModule };
+}
+
+// ==================== UTILITIES ====================
+function escapeHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function highlightPython(code) {
+  // Single-pass safe highlighter
+  const keywords = new Set(['def','class','return','if','elif','else','for','while','break','continue','pass','import','from','as','try','except','finally','raise','with','yield','lambda','async','await','match','case','in','is','not','and','or','True','False','None','nonlocal','global','assert','del']);
+  const builtins = new Set(['print','len','range','type','id','int','float','str','bool','list','dict','set','tuple','sum','min','max','sorted','enumerate','zip','map','filter','abs','round','open','super','isinstance','next','iter','repr','help']);
+  const re = /(#.*$)|("""[\s\S]*?"""|'''[\s\S]*?'''|r?"(?:\\.|[^"\\])*"|r?'(?:\\.|[^'\\])*')|(@[a-zA-Z_]\w*)|(\b\d+(?:\.\d+)?\b)|(\b[a-zA-Z_]\w*\b)/gm;
+  return escapeHtml(code).replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(re, (m, cmt, str, dec, num, word) => {
+    if (cmt) return `<span class="tok-cmt">${escapeHtml(cmt)}</span>`;
+    if (str) return `<span class="tok-str">${escapeHtml(str)}</span>`;
+    if (dec) return `<span class="tok-dec">${escapeHtml(dec)}</span>`;
+    if (num) return `<span class="tok-num">${escapeHtml(num)}</span>`;
+    if (word) {
+      if (keywords.has(word)) return `<span class="tok-kw">${word}</span>`;
+      if (builtins.has(word)) return `<span class="tok-bi">${word}</span>`;
+    }
+    return escapeHtml(m);
+  });
+}
+
+let toastTimer;
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.remove('hidden');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.add('hidden'), 2200);
+}
+
+function copyText(text) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => showToast('Copied to clipboard!')).catch(() => fallbackCopy(text));
+  } else {
+    fallbackCopy(text);
+  }
+}
+function fallbackCopy(text) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand('copy'); showToast('Copied to clipboard!'); } catch (_) { showToast('Copy unavailable'); }
+  document.body.removeChild(ta);
+}
+
+function levelBadgeClass(level) {
+  const map = {
+    Beginner: 'bg-sky-100 text-sky-700 dark:bg-sky-500/15 dark:text-sky-300',
+    Intermediate: 'bg-blue-100 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300',
+    OOPs: 'bg-violet-100 text-violet-700 dark:bg-violet-500/15 dark:text-violet-300',
+    Advanced: 'bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300',
+    Pro: 'bg-rose-100 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300'
+  };
+  return map[level] || 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300';
+}
+
+// ==================== THEME & NAVIGATION ====================
+function applyTheme() {
+  document.documentElement.classList.toggle('dark', !!state.dark);
+  const icon = document.getElementById('themeIcon');
+  if (icon) {
+    icon.setAttribute('data-lucide', state.dark ? 'sun' : 'moon');
+    lucide.createIcons();
+  }
+}
+
+function switchTab(tab) {
+  if (tab === 'admin') { const u = typeof getCurrentUser === 'function' ? getCurrentUser() : null; if (!u || u.role !== 'admin') return; }
+  state.tab = tab;
+  document.querySelectorAll('.tab-view').forEach(v => v.classList.add('hidden'));
+  const target = document.getElementById(`view-${tab}`);
+  if (target) target.classList.remove('hidden');
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.classList.toggle('nav-active', btn.dataset.tab === tab);
+    btn.classList.toggle('text-slate-600', btn.dataset.tab !== tab);
+    btn.classList.toggle('dark:text-slate-300', btn.dataset.tab !== tab);
+  });
+  closeMobileSidebar();
+  lucide.createIcons();
+}
+
+function openMobileSidebar() {
+  document.getElementById('curriculumSidebar').classList.remove('-translate-x-full');
+  document.getElementById('sidebarBackdrop').classList.remove('hidden');
+}
+function closeMobileSidebar() {
+  document.getElementById('curriculumSidebar').classList.add('-translate-x-full');
+  document.getElementById('sidebarBackdrop').classList.add('hidden');
+}
+
+function updateProgressUI() {
+  const done = state.completed.length;
+  const total = ALL_LESSON_IDS.length;
+  const pct = total ? Math.round((done / total) * 100) : 0;
+  document.getElementById('topProgressBar').style.width = `${pct}%`;
+  document.getElementById('topProgressText').textContent = `${done}/${total}`;
+}
+
+// ==================== RENDER: SIDEBAR & LESSONS ====================
+function renderSidebar() {
+  const container = document.getElementById('sidebarModules');
+  const q = state.searchQuery.trim().toLowerCase();
+  const lvl = state.levelFilter;
+  let html = '';
+
+  MODULES.forEach(mod => {
+    const matched = mod.lessons.filter(lid => {
+      const l = LESSONS[lid];
+      const matchSearch = !q || l.title.toLowerCase().includes(q) || l.summary.toLowerCase().includes(q) || mod.title.toLowerCase().includes(q);
+      const matchLevel = lvl === 'All' || (lvl === 'Saved' ? state.bookmarks.includes(lid) : l.level === lvl);
+      return matchSearch && matchLevel;
+    });
+    if (!matched.length) return;
+
+    const modDone = mod.lessons.filter(lid => state.completed.includes(lid)).length;
+    html += `<div class="rounded-xl border border-slate-200/70 dark:border-slate-800/80 bg-slate-50/70 dark:bg-slate-900/40 overflow-hidden">
+      <div class="px-3 py-2 flex items-center justify-between gap-2 bg-slate-100/70 dark:bg-slate-800/50">
+        <span class="text-xs font-bold text-slate-700 dark:text-slate-200 truncate">${escapeHtml(mod.title)}</span>
+        <span class="text-[10px] font-semibold text-slate-500 dark:text-slate-400 tabular-nums shrink-0">${modDone}/${mod.lessons.length}</span>
+      </div>
+      <div class="p-1 space-y-0.5">`;
+
+    matched.forEach(lid => {
+      const l = LESSONS[lid];
+      const active = lid === state.lessonId;
+      const done = state.completed.includes(lid);
+      const saved = state.bookmarks.includes(lid);
+      html += `<button data-lesson="${lid}" class="w-full text-left px-2.5 py-2 rounded-lg text-xs flex items-center gap-2 transition-colors ${active ? 'bg-pyblue-500 text-white font-semibold shadow-sm' : 'hover:bg-slate-200/70 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300'}">
+        <span class="shrink-0 w-4 h-4 rounded-full flex items-center justify-center ${done ? (active ? 'bg-white/25 text-white' : 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400') : (active ? 'border border-white/60' : 'border border-slate-300 dark:border-slate-600')}">
+          ${done ? '✓' : ''}
+        </span>
+        <span class="truncate flex-1">${escapeHtml(l.title)}</span>
+        ${saved ? `<span class="text-amber-400 text-[11px] shrink-0">★</span>` : ''}
+      </button>`;
+    });
+    html += `</div></div>`;
+  });
+
+  container.innerHTML = html || `<div class="text-center py-8 text-xs text-slate-400">No topics match your filter.</div>`;
+  container.querySelectorAll('[data-lesson]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.lessonId = btn.dataset.lesson;
+      saveState();
+      renderSidebar();
+      renderLesson();
+      closeMobileSidebar();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  });
+}
+
+function renderLesson() {
+  const l = LESSONS[state.lessonId];
+  const mod = MODULES.find(m => m.id === l.module);
+  const idx = ALL_LESSON_IDS.indexOf(state.lessonId);
+  const prevId = idx > 0 ? ALL_LESSON_IDS[idx - 1] : null;
+  const nextId = idx < ALL_LESSON_IDS.length - 1 ? ALL_LESSON_IDS[idx + 1] : null;
+  const isDone = state.completed.includes(state.lessonId);
+  const isSaved = state.bookmarks.includes(state.lessonId);
+
+  const sectionsHtml = l.sections.map(sec => `
+    <div class="space-y-1.5">
+      <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight">${escapeHtml(sec.h)}</h2>
+      <p class="text-sm sm:text-[15px] leading-relaxed text-slate-600 dark:text-slate-300">${escapeHtml(sec.p)}</p>
+    </div>
+  `).join('');
+
+  const tipsHtml = l.tips.map(t => `<li class="flex items-start gap-2 text-sm text-amber-900 dark:text-amber-200"><span class="mt-1 w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0"></span><span>${escapeHtml(t)}</span></li>`).join('');
+
+  document.getElementById('lessonContainer').innerHTML = `
+    <article class="lesson-fade space-y-6">
+      <!-- Breadcrumb & Actions -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <span class="px-2.5 py-1 rounded-full font-semibold ${levelBadgeClass(l.level)}">${escapeHtml(l.level)}</span>
+          <span class="text-slate-500 dark:text-slate-400 font-medium">${escapeHtml(mod.title)}</span>
+          <span class="text-slate-300 dark:text-slate-700">•</span>
+          <span class="text-slate-500 dark:text-slate-400 flex items-center gap-1"><i data-lucide="clock" class="w-3.5 h-3.5"></i> ${escapeHtml(l.time)}</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btnBookmark" class="px-3 py-1.5 rounded-lg border text-xs font-medium flex items-center gap-1.5 transition-colors ${isSaved ? 'border-amber-400 bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'}">
+            <i data-lucide="bookmark" class="w-3.5 h-3.5 ${isSaved ? 'fill-current' : ''}"></i> ${isSaved ? 'Saved' : 'Save'}
+          </button>
+          <button id="btnToggleDone" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors ${isDone ? 'bg-emerald-600 text-white hover:bg-emerald-700' : 'bg-pyblue-500 text-white hover:bg-pyblue-600'}">
+            <i data-lucide="${isDone ? 'check-circle-2' : 'circle'}" class="w-3.5 h-3.5"></i> ${isDone ? 'Completed' : 'Mark Complete'}
+          </button>
+        </div>
+      </div>
+
+      <!-- Title Card -->
+      <div class="space-y-2 pb-4 border-b border-slate-200 dark:border-slate-800">
+        <div class="text-xs font-semibold uppercase tracking-wider text-pyblue-600 dark:text-sky-400">Lesson ${idx + 1} of ${ALL_LESSON_IDS.length}</div>
+        <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white">${escapeHtml(l.title)}</h1>
+        <p class="text-slate-600 dark:text-slate-400 text-sm sm:text-base">${escapeHtml(l.summary)}</p>
+      </div>
+
+      <!-- Conceptual Sections -->
+      <div class="space-y-5">${sectionsHtml}</div>
+
+      <!-- Code Block -->
+      <div class="rounded-2xl overflow-hidden border border-slate-800 bg-slate-950 shadow-lg">
+        <div class="px-4 py-2.5 bg-slate-900 border-b border-slate-800 flex items-center justify-between gap-2">
+          <span class="text-xs font-mono text-slate-300 flex items-center gap-1.5">
+            <i data-lucide="code-2" class="w-3.5 h-3.5 text-sky-400"></i> example.py
+          </span>
+          <div class="flex items-center gap-2">
+            <button id="btnOpenInPlayground" class="px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-sky-300 text-xs font-medium transition-colors">Try in Playground</button>
+            <button id="btnCopyLessonCode" class="px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium flex items-center gap-1 transition-colors">
+              <i data-lucide="copy" class="w-3 h-3"></i> Copy
+            </button>
+          </div>
+        </div>
+        <pre class="p-4 text-[13px] sm:text-sm font-mono leading-relaxed overflow-x-auto code-scroll text-slate-100"><code>${highlightPython(l.code)}</code></pre>
+        <div class="px-4 py-3 bg-slate-900/90 border-t border-slate-800">
+          <div class="text-[10px] uppercase tracking-wider font-semibold text-emerald-400 mb-1">Output</div>
+          <pre class="text-xs sm:text-[13px] font-mono text-emerald-300 whitespace-pre-wrap">${escapeHtml(l.output)}</pre>
+        </div>
+      </div>
+
+      <!-- Pro Tips -->
+      <div class="rounded-2xl border border-amber-200 dark:border-amber-500/30 bg-amber-50/80 dark:bg-amber-500/10 p-4 sm:p-5 space-y-2.5">
+        <div class="text-sm font-bold text-amber-900 dark:text-amber-300 flex items-center gap-1.5">
+          <i data-lucide="lightbulb" class="w-4 h-4"></i> Pro Tips &amp; Common Pitfalls
+        </div>
+        <ul class="space-y-1.5">${tipsHtml}</ul>
+      </div>
+
+      <!-- Prev / Next Navigation -->
+      <div class="pt-4 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+        ${prevId ? `<button data-nav="${prevId}" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-left transition-colors max-w-[48%]">
+          <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">← Previous</div>
+          <div class="text-xs sm:text-sm font-semibold truncate">${escapeHtml(LESSONS[prevId].title)}</div>
+        </button>` : '<div></div>'}
+        ${nextId ? `<button data-nav="${nextId}" class="px-4 py-2.5 rounded-xl bg-pyblue-500 hover:bg-pyblue-600 text-white text-right transition-colors max-w-[48%] shadow-sm">
+          <div class="text-[10px] uppercase tracking-wider text-sky-100 font-semibold">Next Lesson →</div>
+          <div class="text-xs sm:text-sm font-semibold truncate">${escapeHtml(LESSONS[nextId].title)}</div>
+        </button>` : `<button id="btnFinishAll" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm">Take Final Quiz →</button>`}
+      </div>
+    </article>
+  `;
+
+  document.getElementById('btnCopyLessonCode').addEventListener('click', () => copyText(l.code));
+  document.getElementById('btnOpenInPlayground').addEventListener('click', () => {
+    document.getElementById('playgroundEditor').value = l.code;
+    switchTab('playground');
+    runPlayground(l.output);
+  });
+  document.getElementById('btnBookmark').addEventListener('click', () => {
+    const pos = state.bookmarks.indexOf(state.lessonId);
+    if (pos >= 0) { state.bookmarks.splice(pos, 1); showToast('Removed from saved'); }
+    else { state.bookmarks.push(state.lessonId); showToast('Lesson bookmarked ★'); }
+    saveState(); renderSidebar(); renderLesson();
+  });
+  document.getElementById('btnToggleDone').addEventListener('click', () => {
+    const pos = state.completed.indexOf(state.lessonId);
+    if (pos >= 0) { state.completed.splice(pos, 1); }
+    else {
+      state.completed.push(state.lessonId);
+      if (state.completed.length === ALL_LESSON_IDS.length && typeof confetti === 'function') {
+        confetti({ particleCount: 90, spread: 70, origin: { y: 0.6 } });
+        showToast('Congratulations! 100% Python mastery complete!');
+      } else {
+        showToast('Lesson marked complete!');
+      }
+    }
+    saveState(); updateProgressUI(); renderSidebar(); renderLesson();
+  });
+  document.querySelectorAll('[data-nav]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.lessonId = btn.dataset.nav;
+      saveState(); renderSidebar(); renderLesson();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  });
+  const fin = document.getElementById('btnFinishAll');
+  if (fin) fin.addEventListener('click', () => switchTab('practice'));
+  lucide.createIcons();
+}
+
+// ==================== RENDER: OOPs LAB ====================
+function renderOopsLab() {
+  const tabsEl = document.getElementById('pillarsTabs');
+  tabsEl.innerHTML = PILLARS.map(p => {
+    const active = p.id === state.pillarId;
+    return `<button data-pillar="${p.id}" class="p-3.5 rounded-xl border text-left transition-all ${active ? 'border-violet-500 bg-violet-50 dark:bg-violet-500/15 shadow-sm' : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-700'}">
+      <div class="flex items-center gap-2 font-bold text-sm ${active ? 'text-violet-700 dark:text-violet-300' : 'text-slate-800 dark:text-slate-100'}">
+        <i data-lucide="${p.icon}" class="w-4 h-4"></i> ${escapeHtml(p.title)}
+      </div>
+      <div class="text-xs text-slate-500 dark:text-slate-400 mt-1">${escapeHtml(p.tagline)}</div>
+    </button>`;
+  }).join('');
+  tabsEl.querySelectorAll('[data-pillar]').forEach(b => b.addEventListener('click', () => {
+    state.pillarId = b.dataset.pillar;
+    renderOopsLab();
+  }));
+
+  const p = PILLARS.find(x => x.id === state.pillarId);
+  document.getElementById('pillarDetail').innerHTML = `
+    <div class="grid lg:grid-cols-5 gap-5 items-start">
+      <div class="lg:col-span-2 space-y-2.5">
+        <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-violet-100 text-violet-700 dark:bg-violet-500/15 dark:text-violet-300">OOPs Pillar</span>
+        <h3 class="text-xl font-bold">${escapeHtml(p.title)}</h3>
+        <p class="text-sm leading-relaxed text-slate-600 dark:text-slate-300">${escapeHtml(p.desc)}</p>
+      </div>
+      <div class="lg:col-span-3 rounded-xl overflow-hidden bg-slate-950 border border-slate-800">
+        <pre class="p-4 text-xs sm:text-sm font-mono overflow-x-auto code-scroll text-slate-100"><code>${highlightPython(p.code)}</code></pre>
+      </div>
+    </div>`;
+
+  // MRO selector & visualization
+  const mroSel = document.getElementById('mroSelector');
+  mroSel.innerHTML = Object.entries(MRO_PRESETS).map(([k, v]) => `
+    <button data-mro="${k}" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${k === state.mroKey ? 'bg-pyblue-500 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}">${escapeHtml(v.name)}</button>
+  `).join('');
+  mroSel.querySelectorAll('[data-mro]').forEach(b => b.addEventListener('click', () => {
+    state.mroKey = b.dataset.mro;
+    renderOopsLab();
+  }));
+
+  const mro = MRO_PRESETS[state.mroKey];
+  document.getElementById('mroDiagram').innerHTML = mro.svg;
+  document.getElementById('mroExplanation').innerHTML = `
+    <div>
+      <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Lookup Order (__mro__)</div>
+      <div class="flex flex-wrap items-center gap-1.5">
+        ${mro.order.map((cls, i) => `
+          <span class="px-2.5 py-1 rounded-lg text-xs font-mono font-semibold bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700">${escapeHtml(cls)}</span>
+          ${i < mro.order.length - 1 ? '<span class="text-slate-400 text-xs">→</span>' : ''}
+        `).join('')}
+      </div>
+    </div>
+    <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">${escapeHtml(mro.note)}</p>
+    <div class="rounded-lg bg-slate-950 p-3 font-mono text-xs text-sky-300">>>> print(${mro.order[0]}.mro())</div>`;
+
+  renderDunderTable();
+  lucide.createIcons();
+}
+
+function renderDunderTable() {
+  const q = (document.getElementById('dunderSearch').value || '').toLowerCase();
+  const rows = DUNDER_METHODS.filter(d => !q || d.m.toLowerCase().includes(q) || d.cat.toLowerCase().includes(q) || d.desc.toLowerCase().includes(q));
+  document.getElementById('dunderTableBody').innerHTML = rows.map(d => `
+    <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
+      <td class="py-2.5 pr-4 font-mono text-xs sm:text-sm font-semibold text-violet-600 dark:text-violet-400 whitespace-nowrap">${escapeHtml(d.m)}</td>
+      <td class="py-2.5 pr-4"><span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${escapeHtml(d.cat)}</span></td>
+      <td class="py-2.5 pr-4 font-mono text-xs text-slate-700 dark:text-slate-300 whitespace-nowrap">${escapeHtml(d.trig)}</td>
+      <td class="py-2.5 text-slate-600 dark:text-slate-300">${escapeHtml(d.desc)}</td>
+    </tr>`).join('');
+}
+
+// ==================== RENDER: PRACTICE ====================
+function getFilteredQuizzes() {
+  return state.quizTopic === 'All' ? QUIZZES : QUIZZES.filter(q => q.topic === state.quizTopic);
+}
+
+function renderPractice() {
+  const topics = ['All', ...new Set(QUIZZES.map(q => q.topic))];
+  document.getElementById('quizTopicFilters').innerHTML = topics.map(t => `
+    <button data-qtopic="${t}" class="px-2.5 py-1 rounded-full text-xs font-medium transition-colors ${t === state.quizTopic ? 'bg-pyblue-500 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}">${t}</button>
+  `).join('');
+  document.querySelectorAll('[data-qtopic]').forEach(b => b.addEventListener('click', () => {
+    state.quizTopic = b.dataset.qtopic;
+    state.quizIdx = 0;
+    renderPractice();
+  }));
+
+  const list = getFilteredQuizzes();
+  const answeredCount = list.filter(q => state.quizAnswers[q.id] !== undefined).length;
+  const correctCount = list.filter(q => state.quizAnswers[q.id] === q.ans).length;
+  document.getElementById('quizScoreText').textContent = `${correctCount}/${answeredCount} (${list.length} total)`;
+
+  if (state.quizIdx >= list.length) state.quizIdx = 0;
+  const cur = list[state.quizIdx];
+  const chosen = state.quizAnswers[cur.id];
+  const isAnswered = chosen !== undefined;
+
+  document.getElementById('quizCardContainer').innerHTML = `
+    <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-sm space-y-5">
+      <div class="flex items-center justify-between text-xs">
+        <span class="px-2.5 py-1 rounded-full font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${escapeHtml(cur.topic)}</span>
+        <span class="text-slate-500 font-medium tabular-nums">Question ${state.quizIdx + 1} of ${list.length}</span>
+      </div>
+      <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-snug">${escapeHtml(cur.q)}</h3>
+      <div class="grid sm:grid-cols-2 gap-2.5">
+        ${cur.opts.map((opt, i) => {
+          let cls = 'border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/50 hover:border-pyblue-500 text-slate-800 dark:text-slate-200';
+          if (isAnswered) {
+            if (i === cur.ans) cls = 'border-emerald-500 bg-emerald-50 dark:bg-emerald-500/15 text-emerald-900 dark:text-emerald-200 font-semibold';
+            else if (i === chosen) cls = 'border-rose-500 bg-rose-50 dark:bg-rose-500/15 text-rose-900 dark:text-rose-200';
+          }
+          return `<button data-opt="${i}" ${isAnswered ? 'disabled' : ''} class="text-left px-4 py-3 rounded-xl border text-sm transition-all ${cls}">
+            <span class="font-mono font-bold mr-2 opacity-60">${String.fromCharCode(65 + i)}.</span>${escapeHtml(opt)}
+          </button>`;
+        }).join('')}
+      </div>
+      ${isAnswered ? `
+        <div class="rounded-xl p-4 text-sm ${chosen === cur.ans ? 'bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30 text-emerald-900 dark:text-emerald-200' : 'bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/30 text-rose-900 dark:text-rose-200'}">
+          <strong>${chosen === cur.ans ? 'Correct!' : 'Not quite.'}</strong> ${escapeHtml(cur.exp)}
+        </div>
+      ` : ''}
+      <div class="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800">
+        <button id="btnQuizPrev" class="px-3.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-800" ${state.quizIdx === 0 ? 'disabled opacity-40' : ''}>← Prev</button>
+        <button id="btnQuizNext" class="px-4 py-1.5 rounded-lg bg-pyblue-500 hover:bg-pyblue-600 text-white text-xs font-semibold">${state.quizIdx === list.length - 1 ? 'First Question' : 'Next →'}</button>
+      </div>
+    </div>`;
+
+  document.querySelectorAll('[data-opt]').forEach(b => b.addEventListener('click', () => {
+    const idx = Number(b.dataset.opt);
+    state.quizAnswers[cur.id] = idx;
+    saveState();
+    if (idx === cur.ans && typeof confetti === 'function') {
+      confetti({ particleCount: 28, spread: 50, origin: { y: 0.7 } });
+    }
+    renderPractice();
+  }));
+  document.getElementById('btnQuizPrev').addEventListener('click', () => {
+    if (state.quizIdx > 0) { state.quizIdx--; renderPractice(); }
+  });
+  document.getElementById('btnQuizNext').addEventListener('click', () => {
+    state.quizIdx = (state.quizIdx + 1) % list.length;
+    renderPractice();
+  });
+
+  // Render output challenges
+  document.getElementById('challengePanel').innerHTML = CHALLENGES.map(c => `
+    <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-3 shadow-sm">
+      <div class="flex items-center justify-between gap-2">
+        <h3 class="font-bold text-base">${escapeHtml(c.title)}</h3>
+        <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ${levelBadgeClass(c.level)}">${escapeHtml(c.level)}</span>
+      </div>
+      <div class="rounded-xl bg-slate-950 p-3.5 overflow-x-auto">
+        <pre class="font-mono text-xs sm:text-sm text-slate-100"><code>${highlightPython(c.code)}</code></pre>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button data-hint="${c.id}" class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium hover:bg-slate-50 dark:hover:bg-slate-800">Show Hint</button>
+        <button data-sol="${c.id}" class="px-3 py-1.5 rounded-lg bg-violet-600 hover:bg-violet-700 text-white text-xs font-semibold">Reveal Output</button>
+      </div>
+      <div id="hint-${c.id}" class="hidden text-xs text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-500/10 rounded-lg px-3 py-2">💡 ${escapeHtml(c.hint)}</div>
+      <div id="sol-${c.id}" class="hidden rounded-lg bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30 p-3 space-y-1">
+        <div class="font-mono text-xs font-bold text-emerald-800 dark:text-emerald-300 whitespace-pre-wrap">${escapeHtml(c.answer)}</div>
+        <div class="text-xs text-emerald-900/80 dark:text-emerald-200/80">${escapeHtml(c.why)}</div>
+      </div>
+    </div>`).join('');
+
+  document.querySelectorAll('[data-hint]').forEach(b => b.addEventListener('click', () => {
+    document.getElementById(`hint-${b.dataset.hint}`).classList.toggle('hidden');
+  }));
+  document.querySelectorAll('[data-sol]').forEach(b => b.addEventListener('click', () => {
+    document.getElementById(`sol-${b.dataset.sol}`).classList.toggle('hidden');
+  }));
+}
+
+// ==================== REAL PYTHON 3.12 COMPILER (PYODIDE WASM) ====================
+const PYODIDE_URL = 'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js';
+let pyodideInstance = null;
+let pyodideLoadingPromise = null;
+let installedPackages = new Set();
+
+function setRuntimeStatus(text, tone = 'idle') {
+  const txt = document.getElementById('pyRuntimeText');
+  const dot = document.getElementById('pyRuntimeDot');
+  const badge = document.getElementById('pyRuntimeBadge');
+  if (!txt || !dot || !badge) return;
+  txt.textContent = text;
+  const tones = {
+    idle: ['bg-slate-400', 'bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300'],
+    loading: ['bg-amber-400 animate-pulse', 'bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300'],
+    ready: ['bg-emerald-500', 'bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300'],
+    error: ['bg-rose-500', 'bg-rose-100 text-rose-800 dark:bg-rose-500/20 dark:text-rose-300']
+  };
+  const [dotCls, badgeCls] = tones[tone] || tones.idle;
+  dot.className = `w-2 h-2 rounded-full ${dotCls}`;
+  badge.className = `text-xs px-3 py-1 rounded-full font-medium flex items-center gap-1.5 ${badgeCls}`;
+}
+
+function updateInstalledPkgUI() {
+  const el = document.getElementById('installedPkgList');
+  if (!el) return;
+  const list = [...installedPackages];
+  if (!list.length) {
+    el.innerHTML = 'Pre-included: full Python 3.12 stdlib (<code class="font-mono">math</code>, <code class="font-mono">json</code>, <code class="font-mono">re</code>, <code class="font-mono">sqlite3</code>, <code class="font-mono">collections</code>, <code class="font-mono">itertools</code>, <code class="font-mono">functools</code>, <code class="font-mono">dataclasses</code>, <code class="font-mono">asyncio</code>, etc.).';
+  } else {
+    el.innerHTML = `<span class="font-semibold text-emerald-600 dark:text-emerald-400">Loaded packages:</span> ${list.map(p => `<span class="inline-block px-1.5 py-0.5 mr-1 mb-0.5 rounded bg-emerald-100 dark:bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 font-mono text-[10px]">${escapeHtml(p)}</span>`).join('')}`;
+  }
+  document.querySelectorAll('.qpkg-btn').forEach(btn => {
+    const pkg = btn.dataset.qpkg;
+    if (installedPackages.has(pkg)) {
+      btn.classList.add('border-emerald-500', 'bg-emerald-50', 'text-emerald-700', 'dark:bg-emerald-500/15', 'dark:text-emerald-300');
+    }
+  });
+}
+
+function loadScriptOnce(url) {
+  return new Promise((resolve, reject) => {
+    if (typeof window.loadPyodide === 'function') return resolve();
+    const s = document.createElement('script');
+    s.src = url;
+    s.async = true;
+    s.onload = () => resolve();
+    s.onerror = () => reject(new Error('Could not load Pyodide from CDN. Check your internet connection.'));
+    document.head.appendChild(s);
+  });
+}
+
+async function ensurePyodide() {
+  if (pyodideInstance) return pyodideInstance;
+  if (pyodideLoadingPromise) return pyodideLoadingPromise;
+  setRuntimeStatus('Loading Python 3.12 runtime…', 'loading');
+  pyodideLoadingPromise = (async () => {
+    await loadScriptOnce(PYODIDE_URL);
+    const py = await window.loadPyodide({ indexURL: 'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/' });
+    await py.loadPackage('micropip');
+    installedPackages.add('micropip');
+    pyodideInstance = py;
+    setRuntimeStatus('Python 3.12 Ready', 'ready');
+    updateInstalledPkgUI();
+    return py;
+  })();
+  try {
+    return await pyodideLoadingPromise;
+  } catch (err) {
+    pyodideLoadingPromise = null;
+    setRuntimeStatus('Runtime failed to load', 'error');
+    throw err;
+  }
+}
+
+async function installPythonPackage(pkgName) {
+  const clean = (pkgName || '').trim().toLowerCase();
+  if (!clean) return;
+  const outEl = document.getElementById('playgroundOutput');
+  try {
+    const py = await ensurePyodide();
+    setRuntimeStatus(`Installing ${clean}…`, 'loading');
+    outEl.classList.remove('text-rose-300');
+    outEl.classList.add('text-amber-300');
+    outEl.textContent = `Installing "${clean}" via Pyodide / micropip…`;
+    try {
+      await py.loadPackage(clean);
+    } catch (_) {
+      await py.runPythonAsync(`import micropip\nawait micropip.install("${clean.replace(/"/g, '')}")`);
+    }
+    installedPackages.add(clean);
+    updateInstalledPkgUI();
+    setRuntimeStatus('Python 3.12 Ready', 'ready');
+    outEl.classList.remove('text-amber-300');
+    outEl.classList.add('text-emerald-300');
+    outEl.textContent = `✓ Successfully installed "${clean}". You can now import it in main.py!`;
+    showToast(`Installed ${clean}!`);
+  } catch (err) {
+    setRuntimeStatus('Python 3.12 Ready', 'ready');
+    outEl.classList.remove('text-amber-300');
+    outEl.classList.add('text-rose-300');
+    outEl.textContent = `Could not install "${clean}":\n${err.message}\n\nNote: Only pure-Python wheels and Pyodide-built packages can run in the browser.`;
+  }
+}
+
+function renderPlaygroundPresets() {
+  document.getElementById('playgroundPresets').innerHTML = PG_PRESETS.map((p, i) => `
+    <button data-pg="${i}" class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-pyblue-500 text-xs font-medium transition-colors">${escapeHtml(p.name)}</button>
+  `).join('');
+  document.querySelectorAll('[data-pg]').forEach(b => b.addEventListener('click', () => {
+    const p = PG_PRESETS[Number(b.dataset.pg)];
+    document.getElementById('playgroundEditor').value = p.code;
+    runPlayground(null);
+  }));
+}
+
+async function runPlayground(_ignored = null) {
+  const code = document.getElementById('playgroundEditor').value;
+  const outEl = document.getElementById('playgroundOutput');
+  const plotsEl = document.getElementById('playgroundPlots');
+  const timeEl = document.getElementById('pyExecTime');
+  const runBtn = document.getElementById('btnRunPlayground');
+
+  plotsEl.innerHTML = '';
+  timeEl.textContent = '';
+  outEl.classList.remove('text-rose-300', 'text-amber-300');
+  outEl.classList.add('text-emerald-300');
+
+  if (!code.trim()) {
+    outEl.textContent = '(Editor is empty)';
+    return;
+  }
+
+  runBtn.disabled = true;
+  runBtn.classList.add('opacity-60');
+  outEl.textContent = pyodideInstance ? 'Running main.py…' : 'Starting Python 3.12 WebAssembly compiler (first run takes a few seconds)…';
+
+  const t0 = performance.now();
+  try {
+    const py = await ensurePyodide();
+    setRuntimeStatus('Running…', 'loading');
+
+    // Auto-load imported packages supported by Pyodide
+    try {
+      await py.loadPackagesFromImports(code);
+      const importMatches = code.matchAll(/^(?:import|from)\s+([a-zA-Z_][a-zA-Z0-9_]*)/gm);
+      for (const m of importMatches) {
+        const mod = m[1];
+        if (['numpy','pandas','matplotlib','scipy','sympy','sklearn','networkx','PIL','tabulate'].includes(mod)) {
+          installedPackages.add(mod === 'sklearn' ? 'scikit-learn' : (mod === 'PIL' ? 'pillow' : mod));
+        }
+      }
+      updateInstalledPkgUI();
+    } catch (_) {}
+
+    // Wrap execution to capture stdout, stderr, and matplotlib figures
+    const hasPlot = /matplotlib|plt\./.test(code);
+    py.globals.set('__USER_CODE__', code);
+    const resultJson = await py.runPythonAsync(`
+import sys, io, json, traceback, base64
+_out_buf = io.StringIO()
+_err_buf = io.StringIO()
+_plots = []
+_old_out, _old_err = sys.stdout, sys.stderr
+sys.stdout, sys.stderr = _out_buf, _err_buf
+_has_error = False
+try:
+    ${hasPlot ? `
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as _plt
+    _plt.close("all")
+    def _custom_show(*args, **kwargs):
+        pass
+    _plt.show = _custom_show
+    ` : ''}
+    _ns = {"__name__": "__main__"}
+    exec(__USER_CODE__, _ns)
+    ${hasPlot ? `
+    for _fnum in _plt.get_fignums():
+        _fig = _plt.figure(_fnum)
+        _bio = io.BytesIO()
+        _fig.savefig(_bio, format="png", bbox_inches="tight", dpi=130)
+        _bio.seek(0)
+        _plots.append(base64.b64encode(_bio.read()).decode("ascii"))
+    _plt.close("all")
+    ` : ''}
+except Exception:
+    _has_error = True
+    traceback.print_exc(file=_err_buf)
+finally:
+    sys.stdout, sys.stderr = _old_out, _old_err
+json.dumps({"stdout": _out_buf.getvalue(), "stderr": _err_buf.getvalue(), "plots": _plots, "error": _has_error})
+`);
+    const res = JSON.parse(resultJson);
+    const elapsed = ((performance.now() - t0) / 1000).toFixed(2);
+    timeEl.textContent = `Executed in ${elapsed}s`;
+    setRuntimeStatus('Python 3.12 Ready', 'ready');
+
+    let combined = '';
+    if (res.stdout) combined += res.stdout;
+    if (res.stderr) combined += (combined ? '\n' : '') + res.stderr;
+    if (res.error) {
+      outEl.classList.remove('text-emerald-300');
+      outEl.classList.add('text-rose-300');
+    }
+    outEl.textContent = combined || (res.plots.length ? '(Rendered plot below)' : '(Executed cleanly with no print() output)');
+
+    if (res.plots && res.plots.length) {
+      plotsEl.innerHTML = res.plots.map((b64, i) => `
+        <div class="rounded-xl overflow-hidden bg-white p-2 border border-slate-700 shadow">
+          <img src="data:image/png;base64,${b64}" alt="Matplotlib plot ${i + 1}" class="w-full h-auto rounded" />
+        </div>
+      `).join('');
+    }
+  } catch (err) {
+    setRuntimeStatus('Error', 'error');
+    outEl.classList.remove('text-emerald-300');
+    outEl.classList.add('text-rose-300');
+    outEl.textContent = `Compiler Error: ${err.message}`;
+  } finally {
+    runBtn.disabled = false;
+    runBtn.classList.remove('opacity-60');
+  }
+}
+
+// ==================== CHEAT SHEET ====================
+function renderCheatSheet() {
+  const q = (document.getElementById('cheatSearch').value || '').toLowerCase();
+  const cards = CHEAT_CARDS.filter(c => !q || c.title.toLowerCase().includes(q) || c.tag.toLowerCase().includes(q) || c.code.toLowerCase().includes(q));
+  document.getElementById('cheatGrid').innerHTML = cards.map((c, idx) => `
+    <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden shadow-sm flex flex-col">
+      <div class="px-4 py-3 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="font-bold text-sm text-slate-900 dark:text-white">${escapeHtml(c.title)}</span>
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-pyblue-50 text-pyblue-600 dark:bg-sky-500/15 dark:text-sky-300">${escapeHtml(c.tag)}</span>
+        </div>
+        <button data-ccopy="${idx}" class="text-xs text-slate-500 hover:text-pyblue-500 font-medium">Copy</button>
+      </div>
+      <pre class="p-4 bg-slate-950 text-slate-100 font-mono text-xs leading-relaxed overflow-x-auto code-scroll flex-1"><code>${highlightPython(c.code)}</code></pre>
+    </div>`).join('');
+
+  document.querySelectorAll('[data-ccopy]').forEach(b => b.addEventListener('click', () => {
+    copyText(cards[Number(b.dataset.ccopy)].code);
+  }));
+}
+
+// ==================== PROGRESS CALCULATOR MODAL ====================
+let inspectingUserId = null;
+
+function openProgressModal(targetUserId = null) {
+  inspectingUserId = targetUserId;
+  const isOther = !!(targetUserId && typeof getCurrentUser === 'function' && getCurrentUser() && targetUserId !== getCurrentUser().id);
+  const targetUser = targetUserId && typeof authState !== 'undefined' ? authState.users.find(u => u.id === targetUserId) : (typeof getCurrentUser === 'function' ? getCurrentUser() : null);
+  const prog = isOther ? getUserProgressRecord(targetUserId) : { completed: state.completed, bookmarks: state.bookmarks, quizAnswers: state.quizAnswers, dailyMinutes: state.dailyMinutes };
+  const stats = calculateUserProgress(prog);
+  const body = document.getElementById('progressModalBody');
+  const resetBtn = document.getElementById('btnResetProgress');
+  if (resetBtn) resetBtn.classList.toggle('hidden', isOther);
+
+  const daily = prog.dailyMinutes || 30;
+  const daysLeft = stats.remainingMinutes === 0 ? 0 : Math.ceil(stats.remainingMinutes / daily);
+  const finishDate = new Date(Date.now() + daysLeft * 86400000).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+  const levelColors = { Beginner: 'bg-sky-500', Intermediate: 'bg-blue-500', OOPs: 'bg-violet-500', Advanced: 'bg-amber-500', Pro: 'bg-rose-500' };
+
+  body.innerHTML = `
+    ${targetUser ? `<div class="flex items-center justify-between text-xs px-3 py-2 rounded-lg bg-slate-100 dark:bg-slate-800/80">
+      <span class="font-semibold text-slate-700 dark:text-slate-200">${isOther ? 'Inspecting Learner:' : 'Account:'} ${escapeHtml(targetUser.name)}</span>
+      <span class="font-mono text-slate-500">${escapeHtml(targetUser.email)}</span>
+    </div>` : ''}
+
+    <!-- Mastery Score KPIs -->
+    <div class="grid grid-cols-3 gap-2.5 text-center">
+      <div class="p-3 rounded-xl bg-gradient-to-br from-pyblue-500 to-sky-500 text-white shadow-sm">
+        <div class="text-2xl font-bold tabular-nums">${stats.masteryScore}%</div>
+        <div class="text-[10px] uppercase tracking-wider text-sky-100 font-semibold">Mastery</div>
+      </div>
+      <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700/60">
+        <div class="text-xl font-bold tabular-nums text-emerald-600 dark:text-emerald-400">${stats.done}/${stats.total}</div>
+        <div class="text-[10px] uppercase tracking-wider text-slate-500 font-semibold">Lessons (${stats.lessonPct}%)</div>
+      </div>
+      <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700/60">
+        <div class="text-xl font-bold tabular-nums text-violet-600 dark:text-violet-400">${stats.quizCorrect}/${stats.quizTotal}</div>
+        <div class="text-[10px] uppercase tracking-wider text-slate-500 font-semibold">Quiz (${stats.quizPct}%)</div>
+      </div>
+    </div>
+
+    <!-- Formula caption -->
+    <p class="text-[11px] text-slate-500 dark:text-slate-400 text-center">
+      Mastery Score = <strong class="text-slate-700 dark:text-slate-200">70%</strong> Lessons Completed + <strong class="text-slate-700 dark:text-slate-200">30%</strong> Quiz Score · ★ ${prog.bookmarks.length} bookmarked
+    </p>
+
+    <!-- Interactive Study Pace Calculator -->
+    <div class="rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-50/70 dark:bg-slate-800/40 p-3.5 space-y-2.5">
+      <div class="flex items-center justify-between text-xs font-bold text-slate-800 dark:text-slate-100">
+        <span>Study Pace Calculator</span>
+        <span id="calcPaceLabel" class="font-mono text-pyblue-600 dark:text-sky-400">${daily} min/day</span>
+      </div>
+      <input id="calcPaceSlider" type="range" min="10" max="120" step="5" value="${daily}" class="w-full accent-pyblue-500 cursor-pointer" ${isOther ? 'disabled' : ''} />
+      <div class="flex items-center justify-between text-xs">
+        <span class="text-slate-500 dark:text-slate-400">Remaining: <strong>${stats.remainingMinutes} min</strong></span>
+        <span id="calcResultText" class="font-semibold text-emerald-700 dark:text-emerald-400">
+          ${daysLeft === 0 ? 'All lessons completed!' : `${daysLeft} day${daysLeft === 1 ? '' : 's'} (Est. ${finishDate})`}
+        </span>
+      </div>
+    </div>
+
+    <!-- Level Breakdown -->
+    <div class="space-y-2">
+      <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Progress by Level</div>
+      <div class="grid grid-cols-5 gap-1.5 text-center">
+        ${stats.byLevel.map(lv => `
+          <div class="rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/50 p-2">
+            <div class="text-[10px] font-semibold text-slate-600 dark:text-slate-300 truncate">${escapeHtml(lv.level === 'Intermediate' ? 'Interm.' : lv.level)}</div>
+            <div class="text-xs font-bold tabular-nums mt-0.5">${lv.pct}%</div>
+            <div class="h-1.5 mt-1 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+              <div class="h-full ${levelColors[lv.level] || 'bg-pyblue-500'}" style="width:${lv.pct}%"></div>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+
+    <!-- Module Breakdown -->
+    <div class="space-y-2">
+      <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Progress by Module</div>
+      ${stats.byModule.map(m => `<div>
+        <div class="flex justify-between text-xs font-medium mb-1">
+          <span>${escapeHtml(m.title)}</span>
+          <span class="text-slate-500 tabular-nums">${m.done}/${m.total} (${m.pct}%)</span>
+        </div>
+        <div class="h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+          <div class="h-full bg-pyblue-500 dark:bg-sky-400 transition-all" style="width:${m.pct}%"></div>
+        </div>
+      </div>`).join('')}
+    </div>`;
+
+  const slider = document.getElementById('calcPaceSlider');
+  if (slider && !isOther) {
+    slider.addEventListener('input', e => {
+      const mins = Number(e.target.value);
+      state.dailyMinutes = mins;
+      saveState();
+      document.getElementById('calcPaceLabel').textContent = `${mins} min/day`;
+      const d = stats.remainingMinutes === 0 ? 0 : Math.ceil(stats.remainingMinutes / mins);
+      const fd = new Date(Date.now() + d * 86400000).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+      document.getElementById('calcResultText').textContent = d === 0 ? 'All lessons completed!' : `${d} day${d === 1 ? '' : 's'} (Est. ${fd})`;
+    });
+  }
+
+  const modal = document.getElementById('progressModal');
+  modal.classList.remove('hidden');
+  modal.classList.add('flex');
+}
+
+// ==================== INIT ====================
+function init() {
+  loadState();
+  applyTheme();
+  updateProgressUI();
+
+  // Top tabs
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+  });
+  document.getElementById('btnBrandHome').addEventListener('click', () => switchTab('learn'));
+  document.getElementById('btnTheme').addEventListener('click', () => {
+    state.dark = !state.dark;
+    saveState();
+    applyTheme();
+  });
+  document.getElementById('btnMobileSidebar').addEventListener('click', openMobileSidebar);
+  document.getElementById('sidebarBackdrop').addEventListener('click', closeMobileSidebar);
+
+  // Sidebar filters
+  document.getElementById('searchLessons').addEventListener('input', e => {
+    state.searchQuery = e.target.value;
+    renderSidebar();
+  });
+  document.querySelectorAll('.lvl-pill').forEach(pill => {
+    pill.addEventListener('click', () => {
+      state.levelFilter = pill.dataset.level;
+      document.querySelectorAll('.lvl-pill').forEach(p => {
+        const active = p.dataset.level === state.levelFilter;
+        p.className = `lvl-pill px-2.5 py-1 rounded-full font-medium whitespace-nowrap ${active ? 'bg-pyblue-500 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}`;
+      });
+      renderSidebar();
+    });
+  });
+
+  // OOPs lab
+  document.getElementById('dunderSearch').addEventListener('input', renderDunderTable);
+  document.getElementById('btnJumpOopsLesson').addEventListener('click', () => {
+    state.lessonId = 'l5_1';
+    saveState();
+    renderSidebar();
+    renderLesson();
+    switchTab('learn');
+  });
+
+  // Practice subtabs
+  const subQ = document.getElementById('practiceSubQuiz');
+  const subC = document.getElementById('practiceSubChallenge');
+  subQ.addEventListener('click', () => {
+    document.getElementById('quizPanel').classList.remove('hidden');
+    document.getElementById('challengePanel').classList.add('hidden');
+    subQ.className = 'px-3.5 py-1.5 rounded-lg text-sm font-medium bg-white dark:bg-slate-700 shadow-sm text-slate-900 dark:text-white';
+    subC.className = 'px-3.5 py-1.5 rounded-lg text-sm font-medium text-slate-600 dark:text-slate-300';
+  });
+  subC.addEventListener('click', () => {
+    document.getElementById('challengePanel').classList.remove('hidden');
+    document.getElementById('quizPanel').classList.add('hidden');
+    subC.className = 'px-3.5 py-1.5 rounded-lg text-sm font-medium bg-white dark:bg-slate-700 shadow-sm text-slate-900 dark:text-white';
+    subQ.className = 'px-3.5 py-1.5 rounded-lg text-sm font-medium text-slate-600 dark:text-slate-300';
+  });
+  document.getElementById('btnResetQuiz').addEventListener('click', () => {
+    state.quizAnswers = {};
+    state.quizIdx = 0;
+    saveState();
+    renderPractice();
+    showToast('Quiz reset!');
+  });
+
+  // Real Python Compiler (Pyodide)
+  renderPlaygroundPresets();
+  document.getElementById('playgroundEditor').value = PG_PRESETS[0].code;
+  document.getElementById('btnRunPlayground').addEventListener('click', () => runPlayground(null));
+  document.getElementById('playgroundEditor').addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+      e.preventDefault();
+      runPlayground(null);
+    }
+  });
+  document.getElementById('btnCopyPlayground').addEventListener('click', () => copyText(document.getElementById('playgroundEditor').value));
+  document.getElementById('btnClearOutput').addEventListener('click', () => {
+    document.getElementById('playgroundOutput').textContent = '';
+    document.getElementById('playgroundPlots').innerHTML = '';
+  });
+  document.getElementById('btnInstallPkg').addEventListener('click', () => {
+    installPythonPackage(document.getElementById('pkgInput').value);
+  });
+  document.getElementById('pkgInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      installPythonPackage(e.target.value);
+    }
+  });
+  document.querySelectorAll('.qpkg-btn').forEach(btn => {
+    btn.addEventListener('click', () => installPythonPackage(btn.dataset.qpkg));
+  });
+
+  // Cheat sheet
+  document.getElementById('cheatSearch').addEventListener('input', renderCheatSheet);
+
+  // Progress modal
+  document.getElementById('btnProgressModal').addEventListener('click', () => openProgressModal(null));
+  const closeModal = () => {
+    const m = document.getElementById('progressModal');
+    m.classList.add('hidden');
+    m.classList.remove('flex');
+  };
+  document.getElementById('btnCloseProgressModal').addEventListener('click', closeModal);
+  document.getElementById('btnCloseProgressOk').addEventListener('click', closeModal);
+  document.getElementById('btnResetProgress').addEventListener('click', () => {
+    state.completed = [];
+    state.bookmarks = [];
+    state.quizAnswers = {};
+    saveState();
+    updateProgressUI();
+    renderSidebar();
+    renderLesson();
+    renderPractice();
+    if (getCurrentUser() && getCurrentUser().role === 'admin') renderAdminPanel();
+    closeModal();
+    showToast('Your progress cleared.');
+  });
+
+  // Initial render
+  renderSidebar();
+  renderLesson();
+  renderOopsLab();
+  renderPractice();
+  renderCheatSheet();
+  switchTab(state.tab || 'learn');
+}
+
+
+// ==================== AUTHENTICATION & ADMIN USER MANAGEMENT ====================
+const AUTH_STORAGE_KEY = 'pymastery_auth_v1';
+let authState = {
+  masterAdminId: null,
+  currentUserId: null,
+  users: [] // { id, name, email, passHash, role: 'admin'|'user', status: 'approved'|'pending'|'rejected', createdAt }
+};
+let adminFilter = 'all';
+let adminSearch = '';
+let pendingDeleteUserId = null;
+
+function loadAuth() {
+  try {
+    const raw = localStorage.getItem(AUTH_STORAGE_KEY);
+    if (raw) {
+      const p = JSON.parse(raw);
+      authState = {
+        masterAdminId: p.masterAdminId || null,
+        currentUserId: p.currentUserId || null,
+        users: Array.isArray(p.users) ? p.users : []
+      };
+    }
+  } catch (_) {}
+}
+
+function saveAuth() {
+  try {
+    localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(authState));
+  } catch (_) {}
+}
+
+// ==================== OPTIONAL SUPABASE DB SYNC (MULTI-DEVICE) ====================
+let sbClient = null;
+function initSupabaseIfConfigured() {
+  try {
+    const cfg = window.PYMASTERY_CONFIG || {};
+    if (cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY && window.supabase && typeof window.supabase.createClient === 'function') {
+      sbClient = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
+      console.log('PyMastery: Connected to Supabase database.');
+    }
+  } catch (e) {
+    console.warn('Supabase init skipped (using local storage):', e.message);
+  }
+}
+
+async function syncFromSupabase() {
+  if (!sbClient) return;
+  try {
+    const { data: users, error } = await sbClient.from('app_users').select('*').order('created_at', { ascending: true });
+    if (!error && Array.isArray(users) && users.length > 0) {
+      authState.users = users.map(u => ({
+        id: u.id,
+        name: u.name,
+        email: u.email,
+        passHash: u.pass_hash,
+        role: u.role,
+        status: u.status,
+        createdAt: u.created_at
+      }));
+      const master = authState.users.find(u => u.role === 'admin');
+      authState.masterAdminId = master ? master.id : null;
+      saveAuth();
+    }
+    const { data: progs } = await sbClient.from('user_progress').select('*');
+    if (Array.isArray(progs)) {
+      progs.forEach(p => {
+        try {
+          localStorage.setItem(USER_PROG_PREFIX + p.user_id, JSON.stringify({
+            lessonId: p.lesson_id || 'l1_1',
+            completed: p.completed || [],
+            bookmarks: p.bookmarks || [],
+            quizAnswers: p.quiz_answers || {},
+            dailyMinutes: p.daily_minutes || 30,
+            updatedAt: p.updated_at
+          }));
+        } catch (_) {}
+      });
+    }
+  } catch (e) {
+    console.warn('Supabase sync skipped:', e.message);
+  }
+}
+
+async function pushUserToSupabase(user) {
+  if (!sbClient || !user) return;
+  try {
+    await sbClient.from('app_users').upsert({
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      pass_hash: user.passHash,
+      role: user.role,
+      status: user.status,
+      created_at: user.createdAt
+    });
+  } catch (_) {}
+}
+
+async function deleteUserFromSupabase(userId) {
+  if (!sbClient || !userId) return;
+  try {
+    await sbClient.from('user_progress').delete().eq('user_id', userId);
+    await sbClient.from('app_users').delete().eq('id', userId);
+  } catch (_) {}
+}
+
+async function pushProgressToSupabase(userId, prog) {
+  if (!sbClient || !userId) return;
+  try {
+    await sbClient.from('user_progress').upsert({
+      user_id: userId,
+      lesson_id: prog.lessonId || 'l1_1',
+      completed: prog.completed || [],
+      bookmarks: prog.bookmarks || [],
+      quiz_answers: prog.quizAnswers || {},
+      daily_minutes: prog.dailyMinutes || 30,
+      updated_at: new Date().toISOString()
+    });
+  } catch (_) {}
+}
+
+
+async function hashPassword(plain) {
+  const salted = 'pymastery_v1::' + plain;
+  if (window.crypto && window.crypto.subtle) {
+    try {
+      const data = new TextEncoder().encode(salted);
+      const buf = await window.crypto.subtle.digest('SHA-256', data);
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    } catch (_) {}
+  }
+  // Fallback deterministic hash if Web Crypto unavailable
+  let h = 5381;
+  for (let i = 0; i < salted.length; i++) h = ((h << 5) + h) ^ salted.charCodeAt(i);
+  return 'fb_' + (h >>> 0).toString(16);
+}
+
+function getCurrentUser() {
+  if (!authState.currentUserId) return null;
+  return authState.users.find(u => u.id === authState.currentUserId) || null;
+}
+
+function showAuthAlert(msg, tone = 'error') {
+  const el = document.getElementById('authAlert');
+  const map = {
+    error: 'bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/30 text-rose-800 dark:text-rose-200',
+    success: 'bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/30 text-emerald-800 dark:text-emerald-200',
+    warn: 'bg-amber-50 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-500/30 text-amber-800 dark:text-amber-200'
+  };
+  el.className = `rounded-xl px-3.5 py-2.5 text-xs font-medium leading-relaxed ${map[tone] || map.error}`;
+  el.textContent = msg;
+}
+
+function clearAuthAlert() {
+  const el = document.getElementById('authAlert');
+  el.className = 'hidden';
+  el.textContent = '';
+}
+
+function updateAdminNavBadges() {
+  const user = getCurrentUser();
+  const isAdmin = user && user.role === 'admin';
+  const navBtn = document.getElementById('navAdminBtn');
+  const navBtnMob = document.getElementById('navAdminBtnMobile');
+  const pendingCount = authState.users.filter(u => u.role === 'user' && u.status === 'pending').length;
+
+  navBtn.classList.toggle('hidden', !isAdmin);
+  navBtnMob.classList.toggle('hidden', !isAdmin);
+
+  [document.getElementById('adminPendingBadge'), document.getElementById('adminPendingBadgeMobile')].forEach(b => {
+    if (!b) return;
+    b.textContent = String(pendingCount);
+    b.classList.toggle('hidden', !isAdmin || pendingCount === 0);
+  });
+}
+
+function syncAuthUI() {
+  const overlay = document.getElementById('authOverlay');
+  const setupForm = document.getElementById('masterSetupForm');
+  const loginBox = document.getElementById('authLoginContainer');
+  const subtitle = document.getElementById('authSubtitle');
+  const userMenu = document.getElementById('userMenuWrap');
+  const chip = document.getElementById('currentUserChip');
+
+  const user = getCurrentUser();
+  if (user && (user.role === 'admin' || user.status === 'approved')) {
+    loadState();
+    updateProgressUI();
+    renderSidebar();
+    renderLesson();
+    renderPractice();
+    overlay.classList.add('hidden');
+    userMenu.classList.remove('hidden');
+    userMenu.classList.add('flex');
+    const rolePill = user.role === 'admin'
+      ? '<span class="px-1.5 py-0.5 text-[9px] rounded bg-violet-100 text-violet-700 dark:bg-violet-500/20 dark:text-violet-300 font-bold uppercase">Admin</span>'
+      : '';
+    chip.innerHTML = `<span class="truncate">${escapeHtml(user.name)}</span>${rolePill}`;
+    updateAdminNavBadges();
+    if (user.role === 'admin') renderAdminPanel();
+    else if (state.tab === 'admin') switchTab('learn');
+    return;
+  }
+
+  // Otherwise show Auth Gate
+  userMenu.classList.add('hidden');
+  userMenu.classList.remove('flex');
+  updateAdminNavBadges();
+  overlay.classList.remove('hidden');
+  clearAuthAlert();
+
+  if (!authState.masterAdminId) {
+    // ONLY asked once when no Master Admin exists yet
+    subtitle.textContent = 'First-Time Setup: Create Master Admin';
+    setupForm.classList.remove('hidden');
+    loginBox.classList.add('hidden');
+  } else {
+    // Every subsequent visit goes strictly to Sign In / Request Access
+    subtitle.textContent = 'Sign in or Sign up (requires Admin approval)';
+    setupForm.classList.add('hidden');
+    loginBox.classList.remove('hidden');
+  }
+}
+
+function renderAdminPanel() {
+  const members = authState.users.filter(u => u.role !== 'admin');
+  const total = members.length;
+  const pending = members.filter(u => u.status === 'pending').length;
+  const approved = members.filter(u => u.status === 'approved').length;
+  const rejected = members.filter(u => u.status === 'rejected').length;
+
+  document.getElementById('adminKpis').innerHTML = [
+    { label: 'Total Users', val: total, cls: 'text-slate-900 dark:text-white' },
+    { label: 'Pending Approval', val: pending, cls: 'text-amber-600 dark:text-amber-400' },
+    { label: 'Approved Users', val: approved, cls: 'text-emerald-600 dark:text-emerald-400' },
+    { label: 'Rejected / Blocked', val: rejected, cls: 'text-rose-600 dark:text-rose-400' }
+  ].map(k => `
+    <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm">
+      <div class="text-xs font-medium text-slate-500 dark:text-slate-400">${k.label}</div>
+      <div class="text-2xl font-bold tabular-nums mt-1 ${k.cls}">${k.val}</div>
+    </div>`).join('');
+
+  const q = adminSearch.trim().toLowerCase();
+  const filtered = authState.users.filter(u => {
+    const matchStatus = adminFilter === 'all' || u.status === adminFilter;
+    const matchQuery = !q || u.name.toLowerCase().includes(q) || u.email.toLowerCase().includes(q);
+    return matchStatus && matchQuery;
+  });
+
+  const statusBadge = s => {
+    if (s === 'approved') return '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">Approved</span>';
+    if (s === 'pending') return '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300">Pending</span>';
+    return '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-100 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300">Rejected</span>';
+  };
+
+  const tbody = document.getElementById('adminUsersTableBody');
+  if (!filtered.length) {
+    tbody.innerHTML = `<tr><td colspan="7" class="py-10 text-center text-sm text-slate-400">No users found for this filter.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = filtered.map(u => {
+    const isMaster = u.id === authState.masterAdminId;
+    const joined = new Date(u.createdAt).toLocaleDateString(undefined, { year:'numeric', month:'short', day:'numeric' });
+    const up = calculateUserProgress(getUserProgressRecord(u.id));
+    return `<tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors">
+      <td class="py-3 px-4 font-semibold text-slate-900 dark:text-white whitespace-nowrap">${escapeHtml(u.name)}</td>
+      <td class="py-3 px-4 font-mono text-xs text-slate-600 dark:text-slate-300 whitespace-nowrap">${escapeHtml(u.email)}</td>
+      <td class="py-3 px-4 whitespace-nowrap">${isMaster ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-violet-100 text-violet-700 dark:bg-violet-500/20 dark:text-violet-300">Master Admin</span>' : '<span class="text-xs text-slate-500">Learner</span>'}</td>
+      <td class="py-3 px-4 whitespace-nowrap">${statusBadge(u.status)}</td>
+      <td class="py-3 px-4 whitespace-nowrap min-w-[155px]">
+        <div class="flex items-center gap-2">
+          <div class="w-16 h-2 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden shrink-0">
+            <div class="h-full bg-emerald-500" style="width:${up.masteryScore}%"></div>
+          </div>
+          <span class="text-xs font-bold tabular-nums text-slate-800 dark:text-slate-100">${up.masteryScore}%</span>
+        </div>
+        <div class="text-[10px] text-slate-500 tabular-nums mt-0.5">${up.done}/${up.total} lessons · ${up.quizCorrect}/${up.quizTotal} quiz</div>
+      </td>
+      <td class="py-3 px-4 text-xs text-slate-500 whitespace-nowrap">${escapeHtml(joined)}</td>
+      <td class="py-3 px-4 text-right whitespace-nowrap">
+        <div class="inline-flex items-center gap-1.5">
+          <button data-au-view="${u.id}" class="px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold">Progress</button>
+          ${isMaster ? '' : `
+            ${u.status !== 'approved' ? `<button data-au-approve="${u.id}" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Approve</button>` : ''}
+            ${u.status !== 'rejected' ? `<button data-au-reject="${u.id}" class="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold">${u.status === 'approved' ? 'Revoke' : 'Reject'}</button>` : ''}
+            <button data-au-delete="${u.id}" class="px-2.5 py-1 rounded-lg border border-rose-200 dark:border-rose-500/30 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/15 text-xs font-semibold">Delete</button>
+          `}
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+
+  tbody.querySelectorAll('[data-au-view]').forEach(btn => btn.addEventListener('click', () => openProgressModal(btn.dataset.auView)));
+  tbody.querySelectorAll('[data-au-approve]').forEach(btn => btn.addEventListener('click', () => {
+    const target = authState.users.find(x => x.id === btn.dataset.auApprove);
+    if (target) {
+      target.status = 'approved';
+      saveAuth();
+      pushUserToSupabase(target);
+      updateAdminNavBadges();
+      renderAdminPanel();
+      showToast(`Approved ${target.name}!`);
+    }
+  }));
+  tbody.querySelectorAll('[data-au-reject]').forEach(btn => btn.addEventListener('click', () => {
+    const target = authState.users.find(x => x.id === btn.dataset.auReject);
+    if (target) {
+      target.status = 'rejected';
+      saveAuth();
+      pushUserToSupabase(target);
+      updateAdminNavBadges();
+      renderAdminPanel();
+      showToast(`Updated access for ${target.name}.`);
+    }
+  }));
+  tbody.querySelectorAll('[data-au-delete]').forEach(btn => btn.addEventListener('click', () => {
+    const target = authState.users.find(x => x.id === btn.dataset.auDelete);
+    if (!target) return;
+    pendingDeleteUserId = target.id;
+    document.getElementById('deleteUserModalText').textContent = `Delete "${target.name}" (${target.email})? They will need to request access again.`;
+    const modal = document.getElementById('deleteUserModal');
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+  }));
+}
+
+function initAuth() {
+  loadAuth();
+
+  // Switch between Sign In & Request Access tabs
+  const tabSI = document.getElementById('authTabSignIn');
+  const tabSU = document.getElementById('authTabSignUp');
+  const formSI = document.getElementById('signInForm');
+  const formSU = document.getElementById('signUpForm');
+
+  tabSI.addEventListener('click', () => {
+    clearAuthAlert();
+    formSI.classList.remove('hidden');
+    formSU.classList.add('hidden');
+    tabSI.className = 'py-2 rounded-lg text-xs font-semibold bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm transition-colors';
+    tabSU.className = 'py-2 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 transition-colors';
+  });
+  tabSU.addEventListener('click', () => {
+    clearAuthAlert();
+    formSU.classList.remove('hidden');
+    formSI.classList.add('hidden');
+    tabSU.className = 'py-2 rounded-lg text-xs font-semibold bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm transition-colors';
+    tabSI.className = 'py-2 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 transition-colors';
+  });
+
+  // One-time Master Admin setup submit
+  document.getElementById('masterSetupForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    clearAuthAlert();
+    if (authState.masterAdminId) {
+      syncAuthUI();
+      return;
+    }
+    const name = document.getElementById('maName').value.trim();
+    const email = document.getElementById('maEmail').value.trim().toLowerCase();
+    const pw = document.getElementById('maPassword').value;
+    const pw2 = document.getElementById('maPasswordConfirm').value;
+    if (!name || !email || pw.length < 6) {
+      showAuthAlert('Please fill all fields (password minimum 6 characters).');
+      return;
+    }
+    if (pw !== pw2) {
+      showAuthAlert('Passwords do not match.');
+      return;
+    }
+    const passHash = await hashPassword(pw);
+    const adminUser = {
+      id: 'u_master_' + Date.now(),
+      name, email, passHash,
+      role: 'admin',
+      status: 'approved',
+      createdAt: new Date().toISOString()
+    };
+    authState.users = [adminUser];
+    authState.masterAdminId = adminUser.id;
+    authState.currentUserId = adminUser.id;
+    saveAuth();
+    await pushUserToSupabase(adminUser);
+    syncAuthUI();
+    showToast(`Welcome, Master Admin ${name}!`);
+    lucide.createIcons();
+  });
+
+  // Sign In submit
+  formSI.addEventListener('submit', async e => {
+    e.preventDefault();
+    clearAuthAlert();
+    const email = document.getElementById('siEmail').value.trim().toLowerCase();
+    const pw = document.getElementById('siPassword').value;
+    const user = authState.users.find(u => u.email.toLowerCase() === email);
+    if (!user) {
+      showAuthAlert('No account found with that email / username.');
+      return;
+    }
+    const passHash = await hashPassword(pw);
+    if (user.passHash !== passHash) {
+      showAuthAlert('Incorrect password. Please try again.');
+      return;
+    }
+    if (user.role !== 'admin' && user.status === 'pending') {
+      showAuthAlert('Your account is still awaiting Master Admin approval.', 'warn');
+      return;
+    }
+    if (user.role !== 'admin' && user.status === 'rejected') {
+      showAuthAlert('Access for this account has been rejected or revoked by the Admin.', 'error');
+      return;
+    }
+    authState.currentUserId = user.id;
+    saveAuth();
+    formSI.reset();
+    syncAuthUI();
+    showToast(`Welcome back, ${user.name}!`);
+    lucide.createIcons();
+  });
+
+  // Sign Up (Request Access) submit
+  formSU.addEventListener('submit', async e => {
+    e.preventDefault();
+    clearAuthAlert();
+    const name = document.getElementById('suName').value.trim();
+    const email = document.getElementById('suEmail').value.trim().toLowerCase();
+    const pw = document.getElementById('suPassword').value;
+    if (!name || !email || pw.length < 6) {
+      showAuthAlert('Please fill all fields (password minimum 6 characters).');
+      return;
+    }
+    if (authState.users.some(u => u.email.toLowerCase() === email)) {
+      showAuthAlert('An account with that email / username already exists.');
+      return;
+    }
+    const passHash = await hashPassword(pw);
+    authState.users.push({
+      id: 'u_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+      name, email, passHash,
+      role: 'user',
+      status: 'pending',
+      createdAt: new Date().toISOString()
+    });
+    saveAuth();
+    await pushUserToSupabase(authState.users[authState.users.length - 1]);
+    formSU.reset();
+    updateAdminNavBadges();
+    showAuthAlert('Sign up complete! Your account is pending — you can sign in once the Master Admin accepts it.', 'success');
+  });
+
+  // Sign Out
+  document.getElementById('btnSignOut').addEventListener('click', () => {
+    authState.currentUserId = null;
+    saveAuth();
+    if (state.tab === 'admin') switchTab('learn');
+    syncAuthUI();
+    showToast('Signed out.');
+  });
+
+  // Admin filters & search
+  document.querySelectorAll('.af-pill').forEach(pill => {
+    pill.addEventListener('click', () => {
+      adminFilter = pill.dataset.af;
+      document.querySelectorAll('.af-pill').forEach(p => {
+        const active = p.dataset.af === adminFilter;
+        p.className = `af-pill px-3 py-1 rounded-full text-xs font-semibold ${active ? 'bg-pyblue-500 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}`;
+      });
+      renderAdminPanel();
+    });
+  });
+  document.getElementById('adminUserSearch').addEventListener('input', e => {
+    adminSearch = e.target.value;
+    renderAdminPanel();
+  });
+
+  // Delete user confirmation modal
+  const closeDel = () => {
+    pendingDeleteUserId = null;
+    const m = document.getElementById('deleteUserModal');
+    m.classList.add('hidden');
+    m.classList.remove('flex');
+  };
+  document.getElementById('btnCancelDeleteUser').addEventListener('click', closeDel);
+  document.getElementById('btnConfirmDeleteUser').addEventListener('click', () => {
+    if (pendingDeleteUserId) {
+      try { localStorage.removeItem(USER_PROG_PREFIX + pendingDeleteUserId); } catch (_) {}
+      deleteUserFromSupabase(pendingDeleteUserId);
+      authState.users = authState.users.filter(u => u.id !== pendingDeleteUserId);
+      saveAuth();
+      updateAdminNavBadges();
+      renderAdminPanel();
+      showToast('User removed.');
+    }
+    closeDel();
+  });
+
+  syncAuthUI();
+}
+
+window.addEventListener('DOMContentLoaded', async () => { initSupabaseIfConfigured(); init(); initAuth(); await syncFromSupabase(); syncAuthUI(); });
+</script>
+</body>
+</html>
